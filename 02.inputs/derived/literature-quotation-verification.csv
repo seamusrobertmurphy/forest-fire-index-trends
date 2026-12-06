@@ -29,8 +29,7 @@ cffdg2025fwi2025,primarily relevant for extreme fire conditions,2025 report pdf,
 girardin2009summer,recorded a trend toward decreasing dryness,abstract,True
 cffdg2025fwi2025,will err to the dry side of fuel moisture,2025 report pdf,True
 cffdg2025fwi2025,days where two rainfall events are spaced apart by more than six hours,2025 report pdf,True
-gayton2013documenting,there was a fire of sufficient intensity to scar a tree on average every 16 years,pdf,True
-chavardes2021drought,"After 1945, decreased fire occurrence and synchrony reflects fire exclusion, suppression and climatic variation",abstract,True
+bcws2026firecentres,BC Wildfire Service Fire Centre jurisdiction boundaries,catalogue record,True
 cffdg2025fwi2025,a generalized pine forest (similar to C-3),2025 report pdf,True
 cffdg2025fwi2025,a better approximation of the diurnal change in moisture associated with the actual day,2025 report pdf,True
 cffdg2025fwi2025,to better match field observations of litter moisture content variation throughout the day,2025 report pdf,True
@@ -67,11 +66,11 @@ cffdg2025fwi2025,as examples and starting points,2025 report pdf,True
 cffdg2025fwi2025,"equal to or greater than five, which corresponds to spreading surface fires",2025 report pdf,True
 cffdg2025fwi2025,might be useful for understanding the impacts of non-standard conditions,2025 report pdf,True
 santer2000trenddiff,variability that is common to both time series,pdf,True
-eccc2016cldn,was established in 1998 and consists of over 80 lightning sensors distributed across Canada,saved page,True
+wilks1997resampling,the same block resampling procedure,pdf,True
+wilks1997resampling,without the necessity of explicitly modeling those cross correlations,pdf,True
 eccc2018lightningfaq,does not have a website for historical lightning,saved page,True
 eccc2018lightningfaq,by contacting your weather service,saved page,True
 magnussen2012bc,typically in excess of 100%,pdf,True
-cffdg2025fwi2025,an FFMC of 91 in FWI1987 should correspond to an FFMC of approximately 91 in FWI2025,2025 report pdf,True
 matteo2025challenges,increased by 2.65 days per decade,saved text,True
 hanes2021classes,"while modifications to the FWI System are being planned to reproduce the general existing range in observed outputs, some differences in the frequency of occurrence of different codes or index values may result",pdf,True
 beck2004diurnal,consistently overestimated the minimum moisture content,saved text,True
@@ -79,7 +78,6 @@ wastl2013large,"Regional differences were highest for the FFMC, followed by the 
 rodrigues2020identifying,a same result may be produced by different combinations of weather variables,saved text,True
 cffdg2025fwi2025,err to the dry side of fuel moisture,2025 report pdf,True
 cffdg2025fwi2025,days where two rainfall events are spaced apart by more than six hours,2025 report pdf,True
-cffdg2025fwi2025,little to no difference,2025 report pdf,True
 cffdg2025fwi2025,can bias the fuel moisture calculations to the drier side,2025 report pdf,True
 matthews2009comparison,cancelled out some of the differences in structure,pdf,True
 cffdg2025fwi2025,"any weather estimate, including those derived from our methods, involves inherent assumptions",2025 report pdf,True

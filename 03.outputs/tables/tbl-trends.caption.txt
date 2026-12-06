@@ -1,1 +1,1 @@
-Theil-Sen slopes per season for each seasonal metric under each series, pooled across stations.
+Province trends in seasonal metrics, 1991 to 2025. Slope, median station Theil-Sen slope a season; 95% CI, joint moving-block bootstrap 95% confidence interval; positive, share of the 190 stations with a positive slope; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.

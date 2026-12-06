@@ -1,1 +1,1 @@
-The weather record. Coverage was the share of the 1 April to 30 September hours in which temperature, humidity and wind were all observed, before any gap filling.
+Weather record by fire centre. Seasons kept, seasons in which at least 95% of the 1 April to 30 September hours were observed and no gap exceeded 24 hours.

@@ -58,7 +58,8 @@ derived <- file.path(inputs, "derived")
 
 easypackages::packages("elevatr", "flextable", "ggplot2", "ggrepel", "ggspatial",
                        "knitr", "MASS", "modifiedmk", "patchwork", "reticulate",
-                       "rmarkdown", "sf", "terra", "tools", prompt = FALSE)
+                       "rmarkdown", "rnaturalearthhires", "sf", "terra", "tools",
+                       prompt = FALSE)
 # The Python chunks run through reticulate on the system interpreter of the
 # Ubuntu machine that renders the manuscript.
 reticulate::use_python("/usr/bin/python3", required = TRUE)
@@ -2070,6 +2071,635 @@ if not os.path.exists(os.path.join(DERIVED, "seasonal-metrics.csv")):
 ```
 
 ```{python}
+#| label: province-stations
+#| output: false
+"""Province-wide station selection, by fire centre, written 2026-12-02.
+
+Seamus widened the study to British Columbia on 2026-12-02 ("Widen."), with the
+fire centres as regions. This chunk counts complete fire seasons at every BC
+Wildfire Service station from 1991 to 2025 under the manuscript's completeness
+rule, at least 95% of the 1 April to 30 September hours carrying temperature,
+humidity and wind and no run of missing hours over 24, and places each station
+in its fire centre. Stations with 15 or more complete seasons are kept.
+
+The station tables, the fire centre polygons and the per-season counts copy data
+the BC Data Catalogue licenses "Access Only", so they are written to
+``02.inputs/bc/``, which git ignores. Only station codes, fire centre names and
+season counts are written to ``02.inputs/derived/``.
+"""
+import csv as _csv
+import datetime as _dt
+import glob as _glob
+from concurrent.futures import ThreadPoolExecutor
+
+import pandas as pd
+import requests
+
+BC_DIR = os.path.join(os.path.abspath(".."), "02.inputs", "bc")
+BC_DERIVED = os.path.join(os.path.abspath(".."), "02.inputs", "derived")
+BC_FIRST, BC_LAST, BC_MIN_SEASONS = 1991, 2025, 15
+
+
+def bc_scan_year(year: int) -> list[list]:
+    """Observed hours, longest gap and completeness for every station in one season."""
+    start = _dt.datetime(year, 4, 1)
+    n_hours = (_dt.datetime(year, 10, 1) - start).days * 24
+    seen, names = {}, {}
+    session = requests.Session()
+    # BCWS Weather Data Mart, https://www.for.gov.bc.ca/ftp/HPR/external/!publish/BCWS_DATA_MART/
+    # One provincial file per year to 2023, one file per day from 2024.
+    if year <= 2023:
+        urls = [f"{BASE}/{year}/{year}_BCWS_WX_OBS.csv"]
+    else:
+        urls, d = [], start
+        while d < _dt.datetime(year, 10, 1):
+            urls.append(f"{BASE}/{year}/{d:%Y-%m-%d}.csv")
+            d += _dt.timedelta(days=1)
+    for url in urls:
+        for row in stream_csv(url, session):
+            t = row.get("DATE_TIME", "")
+            if len(t) < 10 or not ("04" <= t[4:6] <= "09"):
+                continue
+            if not (row.get("HOURLY_TEMPERATURE") and row.get("HOURLY_RELATIVE_HUMIDITY")
+                    and row.get("HOURLY_WIND_SPEED")):
+                continue
+            try:
+                h = int((_dt.datetime(int(t[:4]), int(t[4:6]), int(t[6:8])) - start).days * 24 + int(t[8:10]))
+            except ValueError:
+                continue
+            if 0 <= h < n_hours:
+                c = row["STATION_CODE"]
+                seen.setdefault(c, set()).add(h)
+                names[c] = row.get("STATION_NAME", "")
+    rows = []
+    for c, hs in seen.items():
+        gap = run = 0
+        for h in range(n_hours):
+            run = 0 if h in hs else run + 1
+            gap = max(gap, run)
+        frac = len(hs) / n_hours
+        rows.append([c, names[c], year, len(hs), round(frac, 4), gap, int(frac >= 0.95 and gap <= 24)])
+    print(year, len(rows), "stations", flush=True)
+    return rows
+
+
+def bc_stations() -> None:
+    import geopandas as gpd
+
+    os.makedirs(os.path.join(BC_DIR, "stations"), exist_ok=True)
+    session = requests.Session()
+    for year in range(BC_FIRST, BC_LAST + 1):
+        dest = os.path.join(BC_DIR, "stations", f"{year}.csv")
+        if not os.path.exists(dest):
+            # BCWS Weather Data Mart station table, one per year,
+            # https://www.for.gov.bc.ca/ftp/HPR/external/!publish/BCWS_DATA_MART/
+            r = session.get(f"{BASE}/{year}/{year}_BCWS_WX_STATIONS.csv", timeout=120)
+            r.raise_for_status()
+            open(dest, "wb").write(r.content)
+
+    centres = os.path.join(BC_DIR, "fire-centres.json")
+    if not os.path.exists(centres):
+        # BC Wildfire Fire Centres, WHSE_LEGAL_ADMIN_BOUNDARIES.DRP_MOF_FIRE_CENTRES_SP,
+        # https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-centres , licence Access Only.
+        r = session.get("https://openmaps.gov.bc.ca/geo/pub/wfs", timeout=600, params=dict(
+            service="WFS", version="2.0.0", request="GetFeature",
+            typeName="WHSE_LEGAL_ADMIN_BOUNDARIES.DRP_MOF_FIRE_CENTRES_SP",
+            outputFormat="json", srsName="EPSG:4326"))
+        r.raise_for_status()
+        open(centres, "wb").write(r.content)
+
+    # A station keeps the coordinates of the latest year that lists it.
+    st = pd.concat([pd.read_csv(f, encoding="utf-8-sig").assign(yr=int(f[-8:-4]))
+                    for f in sorted(_glob.glob(os.path.join(BC_DIR, "stations", "*.csv")))])
+    st = st.sort_values("yr").groupby("STATION_CODE").last().reset_index()
+    g = gpd.GeoDataFrame(st, geometry=gpd.points_from_xy(st.LONGITUDE, st.LATITUDE), crs=4326)
+    fc = gpd.read_file(centres)[["MOF_FIRE_CENTRE_NAME", "geometry"]]
+    j = gpd.sjoin(g, fc, how="left", predicate="within")
+    j[["STATION_CODE", "STATION_NAME", "LATITUDE", "LONGITUDE", "ELEVATION_M",
+       "MOF_FIRE_CENTRE_NAME"]].to_csv(os.path.join(BC_DIR, "station-fire-centre.csv"), index=False)
+
+    seasons = os.path.join(BC_DIR, "station-seasons.csv")
+    if not os.path.exists(seasons):
+        with ThreadPoolExecutor(4) as ex:
+            results = list(ex.map(bc_scan_year, range(BC_FIRST, BC_LAST + 1)))
+        with open(seasons, "w", newline="") as f:
+            w = _csv.writer(f)
+            w.writerow(["station_code", "station_name", "year", "observed_hours",
+                        "observed_fraction", "longest_gap", "complete"])
+            for rows in results:
+                w.writerows(rows)
+
+    ss = pd.read_csv(seasons)
+    fcs = pd.read_csv(os.path.join(BC_DIR, "station-fire-centre.csv"))
+    done = ss[ss.complete == 1].groupby("station_code").year.agg(["size", "min", "max"]).reset_index()
+    done.columns = ["station_code", "n", "first", "last"]
+    done = done.merge(fcs[["STATION_CODE", "MOF_FIRE_CENTRE_NAME"]],
+                      left_on="station_code", right_on="STATION_CODE", how="left")
+    done[["station_code", "MOF_FIRE_CENTRE_NAME", "n", "first", "last"]].to_csv(
+        os.path.join(BC_DERIVED, "bc-station-counts.csv"), index=False)
+    kept = done[done.n >= BC_MIN_SEASONS]
+    print(f"{len(kept)} stations with {BC_MIN_SEASONS} or more complete seasons")
+    print(kept.MOF_FIRE_CENTRE_NAME.value_counts().to_string())
+
+
+if not os.path.exists(os.path.join(BC_DERIVED, "bc-station-counts.csv")):
+    bc_stations()
+```
+
+```{python}
+#| label: fetch-fire-weather-bc
+#| output: false
+"""Hourly weather for every kept station, written 2026-12-02.
+
+The retrieval of the basin chunk above, with the station set taken from
+``bc-station-counts.csv``. The record is written to
+``02.inputs/weather/bcws-bc-hourly.csv``, about 3 GB, which git ignores. Its
+years to 2023 matched the basin record row for row; the 2024 and 2025 daily
+files had gained 7 to 199 rows at the basin stations since the basin retrieval.
+"""
+
+
+def bc_fetch_hourly() -> None:
+    root = os.path.abspath("..")
+    cc = pd.read_csv(os.path.join(BC_DERIVED, "bc-station-counts.csv"))
+    stations = set(str(c) for c in cc.loc[cc.n >= BC_MIN_SEASONS, "station_code"])
+    print("Stations kept:", len(stations), flush=True)
+    out_path = os.path.join(root, "02.inputs", "weather", "bcws-bc-hourly.csv")
+    session = requests.Session()
+    session.headers["User-Agent"] = "forest-fire-index-trends/1.0 (research; contact repository owner)"
+    log = []
+    with open(out_path, "w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=KEEP, extrasaction="ignore")
+        writer.writeheader()
+        for year in range(1987, BC_LAST + 1):
+            t0, kept, seen = time.time(), 0, 0
+            # BCWS Weather Data Mart, https://www.for.gov.bc.ca/ftp/HPR/external/!publish/BCWS_DATA_MART/
+            got_annual = False
+            for row in stream_csv(f"{BASE}/{year}/{year}_BCWS_WX_OBS.csv", session):
+                got_annual = True
+                seen += 1
+                if str(row.get("STATION_CODE", "")).strip().strip('"') in stations:
+                    writer.writerow(row)
+                    kept += 1
+            if not got_annual:
+                day = dt.date(year, 1, 1)
+                while day <= dt.date(year, 12, 31):
+                    for row in stream_csv(f"{BASE}/{year}/{day.isoformat()}.csv", session):
+                        seen += 1
+                        if str(row.get("STATION_CODE", "")).strip().strip('"') in stations:
+                            writer.writerow(row)
+                            kept += 1
+                    day += dt.timedelta(days=1)
+            log.append({"year": year, "layout": "annual" if got_annual else "daily",
+                        "rows_seen": seen, "rows_kept": kept, "seconds": round(time.time() - t0, 1)})
+            print(log[-1], flush=True)
+    pd.DataFrame(log).to_csv(os.path.join(BC_DIR, "bc-retrieval-log.csv"), index=False)
+
+
+if not os.path.exists(os.path.join("..", "02.inputs", "weather", "bcws-bc-hourly.csv")):
+    bc_fetch_hourly()
+```
+
+```{python}
+#| label: compute-fwi-series-bc
+#| output: false
+"""The three series at every kept station, written 2026-12-02.
+
+Each station season runs through ``_run_station_season()`` of the series chunk
+above, unchanged, with the same quality control and timezone check, so the
+basin stations reproduce the basin series. Penticton RS matched the basin file
+within 0.0001 on 42 columns over 3,978 days. The record is split into one file
+per station first, so a worker holds one station in memory, and each station's
+outputs are written to ``02.inputs/bc/series/`` as it finishes, so a fault loses
+one station rather than the run. A station keeps its place only if 15 or more
+seasons pass the completeness rule after quality control; Tabernacle Wind (376)
+kept 14 and fell out.
+"""
+import contextlib
+import multiprocessing as _mp
+
+
+def bc_station_series(path: str):
+    sid = os.path.basename(path)[:-4]
+    out = os.path.join(BC_DIR, "series")
+    if os.path.exists(os.path.join(out, f"{sid}.coverage.csv")):
+        return sid, "skipped"
+    meta = pd.read_csv(os.path.join(BC_DIR, "station-fire-centre.csv"))
+    r = meta[meta.STATION_CODE.astype(str) == sid].iloc[0]
+    m = (float(r.LATITUDE), float(r.LONGITUDE), r.STATION_NAME, float(r.ELEVATION_M))
+    d = quality_control(load_hourly(path))
+    try:
+        tz = verify_timezone(d)
+    except SystemExit as e:
+        tz = {"error": str(e)}
+    tz["station_code"] = sid
+    present = {k: v for k, v in d.groupby("yr")}
+    rows, cov, ops = [], [], []
+    for yr in range(BC_FIRST, BC_LAST + 1):
+        with contextlib.redirect_stdout(io.StringIO()):
+            rec, o, checks, _ex, _msg = _run_station_season((sid, yr, m, present.get(yr)))
+        cov.append(rec)
+        if o is not None:
+            rows.append(o)
+        ops.extend(checks)
+    if rows:
+        pd.concat(rows, ignore_index=True).to_csv(os.path.join(out, f"{sid}.daily.csv"), index=False)
+    pd.DataFrame(ops).to_csv(os.path.join(out, f"{sid}.opcheck.csv"), index=False)
+    pd.DataFrame([tz]).to_csv(os.path.join(out, f"{sid}.tz.csv"), index=False)
+    pd.DataFrame(cov).to_csv(os.path.join(out, f"{sid}.coverage.csv"), index=False)
+    return sid, f"{len(rows)} seasons kept"
+
+
+def bc_series() -> None:
+    split = os.path.join(BC_DIR, "bystation")
+    os.makedirs(split, exist_ok=True)
+    os.makedirs(os.path.join(BC_DIR, "series"), exist_ok=True)
+    handles = {}
+    with open(os.path.join("..", "02.inputs", "weather", "bcws-bc-hourly.csv"), newline="") as fh:
+        header = fh.readline()
+        for line in fh:
+            sid = line.split(",", 1)[0].strip('"')
+            if sid not in handles:
+                handles[sid] = open(os.path.join(split, f"{sid}.csv"), "w")
+                handles[sid].write(header)
+            handles[sid].write(line)
+    for h in handles.values():
+        h.close()
+    files = sorted(_glob.glob(os.path.join(split, "*.csv")), key=os.path.getsize, reverse=True)
+    with _mp.get_context("fork").Pool(8) as pool:
+        for i, (sid, msg) in enumerate(pool.imap_unordered(bc_station_series, files), 1):
+            print(f"{i}/{len(files)} {sid} {msg}", flush=True)
+    import shutil
+    shutil.rmtree(split)
+
+    cov = pd.concat([pd.read_csv(f) for f in _glob.glob(os.path.join(BC_DIR, "series", "*.coverage.csv"))])
+    kept = cov[cov.status == "kept"].groupby("station_code").size()
+    keep = set(kept[kept >= BC_MIN_SEASONS].index.astype(str))
+    print("Stations below", BC_MIN_SEASONS, "kept seasons:", kept[kept < BC_MIN_SEASONS].to_dict())
+    files = [f for f in sorted(_glob.glob(os.path.join(BC_DIR, "series", "*.daily.csv")))
+             if os.path.basename(f).split(".")[0] in keep]
+    pd.concat([pd.read_csv(f) for f in files], ignore_index=True).to_csv(
+        os.path.join(BC_DIR, "fwi-series-daily.csv"), index=False)
+    print(len(files), "stations combined")
+
+
+def bc_series_records() -> None:
+    """Season coverage and the timezone check for every station, from the per-station files."""
+    cov = pd.concat([pd.read_csv(f) for f in sorted(_glob.glob(os.path.join(BC_DIR, "series", "*.coverage.csv")))])
+    cov.to_csv(os.path.join(BC_DERIVED, "bc-station-season-coverage.csv"), index=False)
+    pd.concat([pd.read_csv(f) for f in sorted(_glob.glob(os.path.join(BC_DIR, "series", "*.tz.csv")))]).to_csv(
+        os.path.join(BC_DERIVED, "bc-timezone-verification.csv"), index=False)
+
+
+if not os.path.exists(os.path.join(BC_DIR, "fwi-series-daily.csv")):
+    bc_series()
+if not os.path.exists(os.path.join(BC_DERIVED, "bc-station-season-coverage.csv")):
+    bc_series_records()
+```
+
+```{python}
+#| label: build-seasonal-metrics-bc
+#| output: false
+# The seasonal metrics chunk above, run unchanged on the province series. Its
+# main() reads and writes the folder named by DERIVED, so DERIVED is pointed at
+# 02.inputs/bc for the call and restored after it. No chunk between here and
+# that chunk defines another main().
+if not os.path.exists(os.path.join(BC_DIR, "seasonal-metrics.csv")):
+    _derived_basin = DERIVED
+    DERIVED = BC_DIR
+    try:
+        main()
+    finally:
+        DERIVED = _derived_basin
+```
+
+```{python}
+#| label: build-ignition-series-bc
+#| output: false
+"""Daily danger and daily ignitions by fire centre, written 2026-12-02.
+
+Daily danger in a fire centre is the mean over its core stations, those reporting
+in at least 80% of seasons, the basin rule. The window runs from 1998, on Seamus's
+choice of 2026-12-03 (Decision 8), because few records start earlier and the
+1991 window left one core station in Cariboo. Only incidents of FIRE_TYPE "Fire"
+count as ignitions (Decision 7); the province's fire restrictions page names smoke
+chases as false alarms and lists nuisance fires beside them.
+"""
+
+
+def bc_ignition_series() -> None:
+    import geopandas as gpd
+
+    daily = pd.read_csv(os.path.join(BC_DIR, "fwi-series-daily.csv"), parse_dates=["date"])
+    fc = pd.read_csv(os.path.join(BC_DIR, "station-fire-centre.csv"))[["STATION_CODE", "MOF_FIRE_CENTRE_NAME"]]
+    daily = daily.merge(fc, left_on="station_code", right_on="STATION_CODE", how="left")
+    daily = daily[daily.year >= 1998]
+    cols = [f"{s}_fwi" for s in ("s1", "s2", "s3")]
+    out = []
+    for name, g in daily.groupby("MOF_FIRE_CENTRE_NAME"):
+        yrs = g.year.nunique()
+        per = g.groupby("station_code").year.nunique()
+        core = per[per >= 0.8 * yrs].index.tolist() or [per.idxmax()]
+        b = g[g.station_code.isin(core)].groupby("date")
+        c = b[cols].mean().reset_index()
+        c["n_stations"] = b.station_code.nunique().values
+        c["fire_centre"] = name
+        c["n_core"] = len(core)
+        out.append(c)
+        print(name, "core", len(core), "of", len(per), flush=True)
+    cd = pd.concat(out)
+    cd["year"] = cd.date.dt.year
+    cd["doy"] = cd.date.dt.dayofyear
+    cd.to_csv(os.path.join(BC_DIR, "centre-daily.csv"), index=False)
+
+    inc_path = os.path.join(BC_DIR, "incidents-bc.gpkg")
+    if not os.path.exists(inc_path):
+        # BC Wildfire Fire Incident Locations, Historical,
+        # WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP,
+        # https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-incident-locations-historical
+        parts, start = [], 0
+        while True:
+            r = requests.get("https://openmaps.gov.bc.ca/geo/pub/wfs", timeout=600, params=dict(
+                service="WFS", version="2.0.0", request="GetFeature",
+                typeName="WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP",
+                outputFormat="json", srsName="EPSG:4326",
+                CQL_FILTER="FIRE_YEAR>=1991 AND FIRE_YEAR<=2025",
+                count=10000, startIndex=start, sortBy="OBJECTID"))
+            r.raise_for_status()
+            g = gpd.read_file(io.BytesIO(r.content))
+            if len(g) == 0:
+                break
+            parts.append(g)
+            start += len(g)
+            if len(g) < 10000:
+                break
+        pd.concat(parts, ignore_index=True).to_file(inc_path, driver="GPKG")
+    ig = gpd.read_file(inc_path)
+    centres = gpd.read_file(os.path.join(BC_DIR, "fire-centres.json"))[["MOF_FIRE_CENTRE_NAME", "geometry"]]
+    ig = gpd.sjoin(ig, centres, how="left", predicate="within")
+    print("incidents", len(ig), "type Fire", int((ig.FIRE_TYPE == "Fire").sum()),
+          "outside every centre", int(ig.MOF_FIRE_CENTRE_NAME.isna().sum()))
+    ig = ig[ig.FIRE_TYPE == "Fire"].copy()
+    ig["date"] = pd.to_datetime(ig.IGNITION_DATE, errors="coerce").dt.normalize()
+    ig = ig[ig.date.notna() & ig.MOF_FIRE_CENTRE_NAME.notna()]
+    ig["size_ha"] = pd.to_numeric(ig.CURRENT_SIZE, errors="coerce")
+    ig["cause"] = ig.FIRE_CAUSE.fillna("Unknown")
+    cal = pd.date_range("1998-01-01", "2025-12-31", freq="D")
+    rows = []
+    for name, g in ig.groupby("MOF_FIRE_CENTRE_NAME"):
+        o = pd.DataFrame({"date": cal})
+        o["fire_centre"] = name
+        for thr, tag in [(0, "all"), (1, "ge1ha"), (4, "ge4ha")]:
+            sub = g[g.size_ha.fillna(0) >= thr] if thr else g
+            for cause, lab in [("Lightning", "lightning"), ("Person", "person"), (None, "total")]:
+                s = sub if cause is None else sub[sub.cause == cause]
+                o[f"n_{lab}_{tag}"] = o.date.map(s.groupby("date").size()).fillna(0).astype(int)
+        rows.append(o)
+    ic = pd.concat(rows)
+    ic["year"] = ic.date.dt.year
+    ic["doy"] = ic.date.dt.dayofyear
+    ic.to_csv(os.path.join(BC_DIR, "centre-ignitions-daily.csv"), index=False)
+
+
+if not os.path.exists(os.path.join(BC_DIR, "centre-ignitions-daily.csv")):
+    bc_ignition_series()
+```
+
+```{r}
+#| label: trend-compute-bc
+#| output: false
+# Per-station trends and slope differences across the province, the basin
+# analysis unchanged: the in-base correction of the load-results chunk, the
+# Hamed and Rao corrected Mann-Kendall test with the Theil-Sen slope and its
+# moving-block bootstrap interval, the minimum detectable trend, the bootstrap
+# slope difference, and the Benjamini-Hochberg false discovery rate within each
+# station's twelve metrics. Stations run in parallel; each test sets its own
+# seed, so the result does not depend on the order they finish.
+bc_dir <- file.path("..", "02.inputs", "bc")
+if (!file.exists(file.path(derived, "bc-slope-differences.csv"))) {
+  bc_daily <- read.csv(file.path(bc_dir, "fwi-series-daily.csv"), stringsAsFactors = FALSE)
+  bc_daily$date <- as.Date(bc_daily$date)
+  bc_m <- read.csv(file.path(bc_dir, "seasonal-metrics.csv"), stringsAsFactors = FALSE)
+  key_m <- paste(bc_m$station_name, bc_m$series, bc_m$year)
+  for (spec in list(list("n_fwi_p90", 90, "fwi"), list("n_fwi_p95", 95, "fwi"),
+                    list("n_isi_p95", 95, "isi"))) {
+    col <- spec[[1]]
+    cc <- do.call(rbind, lapply(names(SERIES), function(s)
+      inbase_corrected_counts(bc_daily, s, probs = spec[[2]], reference = c(1991, 2020),
+                              component = spec[[3]])))
+    new <- cc$count[match(key_m, paste(cc$station_name, cc$series, cc$year))]
+    out_base <- bc_m$year > 2020 & is.finite(bc_m[[col]])
+    if (any(abs(new[out_base] - bc_m[[col]][out_base]) > 1e-9))
+      stop("in-base correction changed an out-of-base count for ", col)
+    bc_m[[paste0(col, "_uncorrected")]] <- bc_m[[col]]
+    bc_m[[col]] <- new
+  }
+  rm(bc_daily)
+  BC_METRICS <- data.frame(
+    col = c("mean_fwi", "ssr", "peak_bui", "mean_isi", "mean_dmc", "peak_dc",
+            "n_ffmc_gt91", "n_fwi_gt19", "n_fwi_gt30", "n_fwi_p90", "n_fwi_p95", "n_isi_p95"),
+    scheme = c(rep("level", 6), rep("absolute", 3), rep("relative", 3)), stringsAsFactors = FALSE)
+  BC_CONTRASTS <- list(c("s1", "s2", "version"), c("s2", "s3", "input"), c("s1", "s3", "migration"))
+  bc_one_station <- function(stn) {
+    tr <- list(); sd <- list()
+    for (s in names(SERIES)) for (k in BC_METRICS$col) {
+      d <- bc_m[bc_m$series == s & bc_m$station_code == stn, ]
+      d <- d[is.finite(d[[k]]), ]
+      if (nrow(d) < 15) next
+      tt <- trend_test(d$year, d[[k]])
+      tt$series <- s; tt$metric <- k; tt$station_code <- stn
+      tt$mdt <- minimum_detectable_trend(d$year, d[[k]])
+      tr[[length(tr) + 1]] <- tt
+    }
+    for (cn in BC_CONTRASTS) for (i in seq_len(nrow(BC_METRICS))) {
+      k <- BC_METRICS$col[i]
+      a <- bc_m[bc_m$series == cn[1] & bc_m$station_code == stn, c("year", k)]
+      b <- bc_m[bc_m$series == cn[2] & bc_m$station_code == stn, c("year", k)]
+      w <- merge(a, b, by = "year"); names(w)[2:3] <- c("a", "b")
+      w <- w[is.finite(w$a) & is.finite(w$b), ]
+      if (nrow(w) < 15) next
+      x <- slope_difference(w)
+      x$contrast <- cn[3]; x$metric <- k; x$station_code <- stn; x$scheme <- BC_METRICS$scheme[i]
+      sd[[length(sd) + 1]] <- x
+    }
+    list(tr = do.call(rbind, tr), sd = do.call(rbind, sd))
+  }
+  bc_stns <- unique(bc_m$station_code)
+  res <- parallel::mclapply(bc_stns, bc_one_station, mc.cores = 8)
+  bad <- vapply(res, inherits, NA, "try-error")
+  if (any(bad)) stop("failed stations: ", paste(bc_stns[bad], collapse = ", "))
+  bc_trends <- do.call(rbind, lapply(res, `[[`, "tr"))
+  bc_trends$q <- ave(bc_trends$p_corrected, paste(bc_trends$series, bc_trends$station_code), FUN = fdr)
+  bc_sdiff <- do.call(rbind, lapply(res, `[[`, "sd"))
+  bc_sdiff$q <- ave(bc_sdiff$p_two_sided, paste(bc_sdiff$contrast, bc_sdiff$station_code), FUN = fdr)
+  write.csv(bc_m, file.path(derived, "bc-seasonal-metrics-corrected.csv"), row.names = FALSE)
+  write.csv(bc_trends, file.path(derived, "bc-trend-estimates.csv"), row.names = FALSE)
+  write.csv(bc_sdiff, file.path(derived, "bc-slope-differences.csv"), row.names = FALSE)
+}
+```
+
+```{python}
+#| label: spatial-correlation-bc
+#| output: false
+# How far apart two stations had to be before their seasonal values stopped
+# moving together. Each pair of stations was correlated over the seasons both
+# reported, at least 12, and the median correlation taken by distance band. The
+# result set the design of the fire centre intervals below (Decision 9).
+if not os.path.exists(os.path.join(BC_DERIVED, "bc-spatial-correlation.csv")):
+    _m = pd.read_csv(os.path.join(BC_DERIVED, "bc-seasonal-metrics-corrected.csv"))
+    _meta = pd.read_csv(os.path.join(BC_DIR, "station-fire-centre.csv")).set_index("STATION_CODE")
+    _out = []
+    for _metric in ["mean_fwi", "n_fwi_gt19", "n_ffmc_gt91"]:
+        _w = _m[_m.series == "s1"].pivot(index="year", columns="station_code", values=_metric)
+        _c = _w.corr(min_periods=12)
+        _ids = [i for i in _c.columns if i in _meta.index]
+        _lat = np.radians(_meta.loc[_ids, "LATITUDE"].values)
+        _lon = np.radians(_meta.loc[_ids, "LONGITUDE"].values)
+        _a = (np.sin((_lat[:, None] - _lat[None, :]) / 2) ** 2 + np.cos(_lat[:, None]) * np.cos(_lat[None, :])
+              * np.sin((_lon[:, None] - _lon[None, :]) / 2) ** 2)
+        _km = 6371 * 2 * np.arcsin(np.sqrt(_a))
+        _iu = np.triu_indices(len(_ids), 1)
+        _d = pd.DataFrame({"km": _km[_iu], "r": _c.loc[_ids, _ids].values[_iu]}).dropna()
+        _d["band"] = pd.cut(_d.km, [0, 50, 100, 150, 200, 300, 400, 600, 800, 1200, 2000])
+        _g = _d.groupby("band", observed=True).r.agg(["median", "size"]).reset_index()
+        _g["band"] = _g.band.astype(str)
+        _g["metric"] = _metric
+        _out.append(_g)
+    pd.concat(_out).to_csv(os.path.join(BC_DERIVED, "bc-spatial-correlation.csv"), index=False)
+```
+
+```{r}
+#| label: centre-summary-bc
+#| output: false
+# Fire centre and province summaries (approved 2026-12-02, corrected 2026-12-03,
+# Decision 9). The estimate is the median over a centre's stations. Station
+# seasonal values were still correlated at about 0.56 at 300 to 400 km, so
+# resampling stations would have counted one hot season many times. Each
+# replicate therefore draws one moving-block sequence of the seasons 1991 to
+# 2025, with the block length rule of block_indices(), applies it to every
+# station at once, recomputes each station's statistic and takes the median.
+# The p value is null-centred, as in slope_difference(). The share of stations
+# with a positive estimate, and the counts passing the false discovery rate,
+# are read from the per-station results.
+if (!file.exists(file.path(derived, "bc-centre-summary.csv"))) {
+  bc_fc <- read.csv(file.path(bc_dir, "station-fire-centre.csv"))[, c("STATION_CODE", "MOF_FIRE_CENTRE_NAME")]
+  names(bc_fc) <- c("station_code", "fire_centre")
+  bc_fc$fire_centre <- sub(" Fire Centre", "", bc_fc$fire_centre)
+  bc_m <- read.csv(file.path(derived, "bc-seasonal-metrics-corrected.csv"))
+  BC_COLS <- c("mean_fwi", "ssr", "peak_bui", "mean_isi", "mean_dmc", "peak_dc",
+               "n_ffmc_gt91", "n_fwi_gt19", "n_fwi_gt30", "n_fwi_p90", "n_fwi_p95", "n_isi_p95")
+  BC_COUNTS <- c("n_ffmc_gt91", "n_fwi_gt19", "n_fwi_gt30")
+  BC_YEARS <- 1991:2025
+  bc_stns <- sort(unique(bc_m$station_code))
+  bc_groups <- c(split(seq_along(bc_stns), bc_fc$fire_centre[match(bc_stns, bc_fc$station_code)]),
+                 list("British Columbia" = seq_along(bc_stns)))
+  bc_arr <- list()
+  for (s in names(SERIES)) for (k in BC_COLS) {
+    x <- matrix(NA_real_, length(BC_YEARS), length(bc_stns))
+    d <- bc_m[bc_m$series == s, c("station_code", "year", k)]
+    x[cbind(match(d$year, BC_YEARS), match(d$station_code, bc_stns))] <- d[[k]]
+    bc_arr[[paste(s, k)]] <- x
+  }
+  # Per-station values for one ordering of seasons: slopes, slope differences and
+  # mean shifts in the fixed-threshold counts.
+  bc_station_values <- function(idx) {
+    yr <- BC_YEARS[idx]
+    slope <- lapply(bc_arr, function(x) apply(x[idx, , drop = FALSE], 2, function(v) {
+      ok <- is.finite(v)
+      if (sum(ok) < 10) NA_real_ else theil_sen(yr[ok], v[ok])
+    }))
+    out <- setNames(slope, paste("trend", names(slope)))
+    for (k in BC_COLS) {
+      out[[paste("sdiff version", k)]] <- slope[[paste("s2", k)]] - slope[[paste("s1", k)]]
+      out[[paste("sdiff input", k)]] <- slope[[paste("s3", k)]] - slope[[paste("s2", k)]]
+      out[[paste("sdiff migration", k)]] <- slope[[paste("s3", k)]] - slope[[paste("s1", k)]]
+    }
+    for (k in BC_COUNTS) {
+      a <- bc_arr[[paste("s1", k)]][idx, ]; b <- bc_arr[[paste("s2", k)]][idx, ]
+      c3 <- bc_arr[[paste("s3", k)]][idx, ]
+      out[[paste("shift version", k)]] <- colMeans(b - a, na.rm = TRUE)
+      out[[paste("shift input", k)]] <- colMeans(c3 - b, na.rm = TRUE)
+      out[[paste("shift migration", k)]] <- colMeans(c3 - a, na.rm = TRUE)
+    }
+    out
+  }
+  bc_group_medians <- function(vals)
+    sapply(vals, function(v) vapply(bc_groups, function(g) median(v[g], na.rm = TRUE), numeric(1)))
+  bc_obs_vals <- bc_station_values(seq_along(BC_YEARS))
+  bc_obs <- bc_group_medians(bc_obs_vals)
+  set.seed(20261203)
+  bc_draws <- lapply(seq_len(2000), function(i) block_indices(length(BC_YEARS)))
+  bc_boot <- simplify2array(parallel::mclapply(bc_draws, function(idx)
+    bc_group_medians(bc_station_values(idx)), mc.cores = 8))
+  # Counts passing the false discovery rate, from the per-station tests.
+  bc_tr <- read.csv(file.path(derived, "bc-trend-estimates.csv"))
+  bc_sd <- read.csv(file.path(derived, "bc-slope-differences.csv"))
+  bc_q <- function(kind, a, k, members) {
+    d <- if (kind == "trend") bc_tr[bc_tr$series == a & bc_tr$metric == k, c("station_code", "slope", "q")]
+         else if (kind == "sdiff") bc_sd[bc_sd$contrast == a & bc_sd$metric == k, c("station_code", "difference", "q")]
+         else return(c(NA_real_, NA_real_))
+    d <- d[d$station_code %in% members, ]
+    c(sum(d$q < 0.05 & d[[2]] > 0, na.rm = TRUE), sum(d$q < 0.05 & d[[2]] < 0, na.rm = TRUE))
+  }
+  bc_summary <- do.call(rbind, lapply(rownames(bc_obs), function(g) do.call(rbind, lapply(colnames(bc_obs), function(st) {
+    b <- bc_boot[g, st, ]; b <- b[is.finite(b)]; o <- bc_obs[g, st]
+    v <- bc_obs_vals[[st]][bc_groups[[g]]]; v <- v[is.finite(v)]
+    parts <- strsplit(st, " ")[[1]]
+    q <- bc_q(parts[1], parts[2], parts[3], bc_stns[bc_groups[[g]]])
+    data.frame(group = g, kind = parts[1], series_or_contrast = parts[2], metric = parts[3],
+               n_stations = length(v), median = o,
+               lower = unname(quantile(b, 0.025)), upper = unname(quantile(b, 0.975)),
+               p_two_sided = max(mean(abs(b - o) >= abs(o)), 1 / length(b)),
+               share_positive = mean(v > 0), share_negative = mean(v < 0),
+               n_q05_up = q[1], n_q05_down = q[2])
+  }))))
+  # Benjamini-Hochberg false discovery rate within each group's family, as at the
+  # stations. A family is the twelve metrics of one series or contrast, or the three
+  # fixed-threshold counts of one shift (approved 2026-12-05).
+  bc_summary$q <- ave(bc_summary$p_two_sided, bc_summary$group, bc_summary$kind,
+                      bc_summary$series_or_contrast, FUN = function(p) p.adjust(p, "BH"))
+  bc_shift_station <- do.call(rbind, lapply(grep("^shift", names(bc_obs_vals), value = TRUE), function(st) {
+    parts <- strsplit(st, " ")[[1]]
+    data.frame(station_code = bc_stns, contrast = parts[2], metric = parts[3], shift = bc_obs_vals[[st]])
+  }))
+  write.csv(bc_shift_station, file.path(derived, "bc-station-count-shifts.csv"), row.names = FALSE)
+  write.csv(bc_summary, file.path(derived, "bc-centre-summary.csv"), row.names = FALSE)
+}
+```
+
+```{r}
+#| label: ignition-compute-bc
+#| output: false
+# Ignition models by fire centre, the basin model unchanged: negative binomial on
+# daily core-station Fire Weather Index with season as a fixed effect, two annual
+# harmonics and the number of contributing stations, 1 May to 30 September, and
+# held-out skill by leaving one season out for lightning and all-cause starts.
+if (!file.exists(file.path(derived, "bc-centre-ignition-models.csv"))) {
+  bc_cd <- read.csv(file.path(bc_dir, "centre-daily.csv"))
+  bc_ic <- read.csv(file.path(bc_dir, "centre-ignitions-daily.csv"))
+  bc_md <- merge(bc_cd, bc_ic, by = c("date", "fire_centre", "year", "doy"))
+  bc_md <- bc_md[substr(bc_md$date, 6, 7) %in% c("05", "06", "07", "08", "09"), ]
+  bc_resp <- c("n_lightning_all", "n_person_all", "n_total_all", "n_total_ge1ha", "n_total_ge4ha")
+  bc_skill <- c("n_lightning_all", "n_total_all")
+  bc_grid <- expand.grid(centre = unique(bc_md$fire_centre), r = bc_resp, s = names(SERIES),
+                         stringsAsFactors = FALSE)
+  bc_fit <- function(i) {
+    g <- bc_grid[i, ]; d <- bc_md[bc_md$fire_centre == g$centre, ]; dcol <- paste0(g$s, "_fwi")
+    m <- tryCatch(ignition_model(d, g$r, dcol, extra = "n_stations"), error = function(e) NULL)
+    if (is.null(m)) return(NULL)
+    sk <- if (g$r %in% bc_skill) tryCatch(loso_skill(d, g$r, dcol), error = function(e) NULL) else NULL
+    se <- summary(m)$coefficients[".x", 2]
+    data.frame(fire_centre = g$centre, response = g$r, series = g$s, coef = unname(coef(m)[".x"]),
+               lower = unname(coef(m)[".x"]) - 1.96 * se, upper = unname(coef(m)[".x"]) + 1.96 * se,
+               p = summary(m)$coefficients[".x", 4], theta = m$theta,
+               loso_loglik = if (is.null(sk)) NA_real_ else sk$mean_loglik, n_days = nrow(d))
+  }
+  bc_ign <- do.call(rbind, parallel::mclapply(seq_len(nrow(bc_grid)), bc_fit, mc.cores = 8))
+  write.csv(bc_ign, file.path(derived, "bc-centre-ignition-models.csv"), row.names = FALSE)
+}
+```
+
+```{python}
 #| label: build-ignition-series
 #| output: false
 """Daily ignition counts for the Okanagan basin, split by cause and by size.
@@ -2481,20 +3111,126 @@ study_map_cap <- sprintf(
   format(study_map$rf, big.mark = ","))
 ```
 
-The study area was the `r sa("watershed_group_name")` watershed group of the British Columbia Freshwater Atlas [@geobc2026fwagroups], `r n_fmt(sa("basin_area_ha"))` ha in the southern interior of British Columbia (@fig-study-area). The basin rose from `r n_fmt(basin_elev[1])` m on the valley floor to `r n_fmt(basin_elev[2])` m on the uplands.
+```{r}
+#| label: bc-methods-numbers
+#| output: false
+# Province facts stated in the Methods. The station table is the BCWS Weather Data
+# Mart yearly station lists,
+# https://www.for.gov.bc.ca/ftp/HPR/external/!publish/BCWS_DATA_MART/ , joined to
+# BC Wildfire Fire Centres, https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-centres ,
+# by the province-stations chunk. Both are Access Only and stay off the deposit.
+bc_stn_fc <- read.csv(file.path(bc_dir, "station-fire-centre.csv"))
+bc_centre_names <- sort(unique(sub(" Fire Centre", "", bc_stn_fc$MOF_FIRE_CENTRE_NAME[
+  nzchar(bc_stn_fc$MOF_FIRE_CENTRE_NAME)])))
+if (!identical(bc_centre_names, c("Cariboo", "Coastal", "Kamloops", "Northwest",
+                                  "Prince George", "Southeast")))
+  stop("the fire centres named in the Study Area have changed")
+bc_analysed <- sort(unique(read.csv(file.path(derived, "bc-trend-estimates.csv"))$station_code))
+bc_elev <- range(bc_stn_fc$ELEVATION_M[match(bc_analysed, bc_stn_fc$STATION_CODE)])
+# Median between-station correlation of seasonal mean FWI by distance band, from
+# the spatial-correlation-bc chunk.
+bc_corr <- read.csv(file.path(derived, "bc-spatial-correlation.csv"))
+bc_corr_at <- function(b) sprintf("%.2f", bc_corr$median[bc_corr$metric == "mean_fwi" & bc_corr$band == b])
+bc_block_word <- c("two", "three", "four", "five", "six")[block_length(length(1991:2025)) - 1]
+# The Weather Record. Stations listed, those inside a fire centre, those with 15
+# or more complete seasons in the archive scan, the one quality control removed,
+# and the kept seasons of the stations analysed.
+bc_listed <- nrow(bc_stn_fc)
+bc_listed_in <- sum(nzchar(bc_stn_fc$MOF_FIRE_CENTRE_NAME))
+bc_scan <- read.csv(file.path(derived, "bc-station-counts.csv"))
+bc_scan15 <- bc_scan$station_code[bc_scan$n >= 15 & nzchar(bc_scan$MOF_FIRE_CENTRE_NAME)]
+bc_cov <- read.csv(file.path(derived, "bc-station-season-coverage.csv"))
+bc_kept <- bc_cov[bc_cov$status == "kept", ]
+bc_lost <- setdiff(bc_scan15, bc_analysed)
+if (length(bc_lost) != 1 || length(setdiff(bc_analysed, bc_scan15)) != 0)
+  stop("the stations lost to quality control are no longer one")
+bc_lost_name <- station_prose(unique(bc_cov$station_name[bc_cov$station_code == bc_lost]))
+bc_lost_centre <- bc_stn_fc$MOF_FIRE_CENTRE_NAME[bc_stn_fc$STATION_CODE == bc_lost]
+bc_lost_kept <- sum(bc_kept$station_code == bc_lost)
+bc_kept <- bc_kept[bc_kept$station_code %in% bc_analysed, ]
+bc_per_centre <- table(factor(sub(" Fire Centre", "", bc_stn_fc$MOF_FIRE_CENTRE_NAME[
+  match(bc_analysed, bc_stn_fc$STATION_CODE)]), levels = bc_centre_names))
+bc_seasons_each <- table(bc_kept$station_code)
+bc_pre1998 <- sum(tapply(bc_kept$year, bc_kept$station_code, min) < 1998)
+# Every analysed station must stamp its daily FWI1987 codes at hour 12 only.
+bc_tz <- read.csv(file.path(derived, "bc-timezone-verification.csv"))
+bc_tz <- bc_tz[bc_tz$station_code %in% bc_analysed, ]
+if (nrow(bc_tz) != length(bc_analysed) || any(bc_tz$daily_codes_at_other_hours != 0) ||
+    any(!(bc_tz$daily_codes_at_hour_12 > 0)))
+  stop("a station no longer stamps its daily codes at hour 12 only")
+# Share of kept hours whose temperature, humidity or wind was filled.
+bc_fill <- function(rows) 100 * sum(rows$filled_hours) / sum(rows$expected_hours)
+# Study map scale and caption. Quarto reads the caption before the map chunk runs, so
+# both are set here, and the map chunk stops the render if its measured scale differs.
+bc_map_rf <- 1e7
+bc_map_cap <- sprintf(paste(
+  "Fire centres and fire weather stations of British Columbia. Scale, 1:%s;",
+  "projection, BC Albers (EPSG:3005); fire centres, BC Wildfire Service [@bcws2026firecentres];",
+  "points, the %d stations analysed [@bcws2026datamart]; coastline, Natural Earth [@naturalearth2026admin1].",
+  "Map lines delineate study areas and do not necessarily depict accepted national boundaries."),
+  formatC(bc_map_rf, format = "d", big.mark = ","), length(bc_analysed))
+```
 
-The study area excluded the Similkameen valley, which the provincial major watershed WA2 "Okanagan River" [@geobc2026majorwatersheds] included. It also excluded the part of the federal Water Survey of Canada sub-sub-drainage 08NM [@wsc2026subsubdrainage] that lay in the United States. The Similkameen lay outside the Freshwater Atlas watershed group that defined the study area. Neither the BC Wildfire Service incident record nor its station network extended into the United States.
-
-Inside the basin, fire history was reconstructed from tree rings in the 75 ha Trout Creek Ecological Reserve near Summerland, between 600 and 850 m [@gayton2013documenting, p. 2]. Of the 28 trees sampled, 11 were ponderosa pine (*Pinus ponderosa* Douglas ex P. Lawson & C. Lawson) and 11 were Douglas-fir (*Pseudotsuga menziesii* var. *glauca* (Beissn.) Franco) [@gayton2013documenting, p. 3]. Their 51 dated fire scars recorded fires from 1715 to 1952 [@gayton2013documenting, p. 5]. Between 1730 and 1952, "there was a fire of sufficient intensity to scar a tree on average every 16 years" [@gayton2013documenting, p. 5]. Across the dry forests of the Montane Cordillera Ecozone, "After 1945, decreased fire occurrence and synchrony reflects fire exclusion, suppression and climatic variation" [@chavardes2021drought, abstract].
+The study area was British Columbia, divided into the six fire centres of the BC Wildfire Service, Cariboo, Coastal, Kamloops, Northwest, Prince George and Southeast (@fig-study-area). The catalogue described them as "BC Wildfire Service Fire Centre jurisdiction boundaries" [@bcws2026firecentres]. The stations analysed ranged in elevation from `r n_fmt(bc_elev[1])` m to `r n_fmt(bc_elev[2])` m.
 
 ```{r}
 #| label: fig-study-area
 #| echo: false
 #| fig-width: 6.5
-#| fig-height: 7.8
+#| fig-height: 5.9
 #| fig-dpi: 300
-#| fig-cap: !expr study_map_cap
-study_map$plot
+#| fig-cap: !expr bc_map_cap
+# Study map of the province at the scale bc_map_rf sets in bc-methods-numbers. The fire centre and province layers
+# are legal boundaries that take in the Strait of Georgia and Hecate Strait, so
+# the fire centres are clipped to a land outline to show the coast.
+# BC Wildfire Fire Centres, WHSE_LEGAL_ADMIN_BOUNDARIES.DRP_MOF_FIRE_CENTRES_SP,
+# https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-centres
+bc_map_fc <- sf::st_transform(sf::st_read(file.path(bc_dir, "fire-centres.json"), quiet = TRUE)[
+  "MOF_FIRE_CENTRE_NAME"], 3005)
+# Natural Earth, Admin 1 – States, Provinces at 1:10m, through the rnaturalearthhires
+# package, https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/
+bc_map_land <- rnaturalearthhires::states10
+bc_map_land <- sf::st_transform(sf::st_make_valid(bc_map_land[bc_map_land$name %in% "British Columbia", ]), 3005)
+bc_map_fc <- suppressWarnings(sf::st_intersection(sf::st_make_valid(bc_map_fc), sf::st_geometry(bc_map_land)))
+bc_map_fc$name <- sub(" Fire Centre", "", bc_map_fc$MOF_FIRE_CENTRE_NAME)
+# BCWS Weather Data Mart yearly station lists,
+# https://www.for.gov.bc.ca/ftp/HPR/external/!publish/BCWS_DATA_MART/
+bc_map_st <- read.csv(file.path(bc_dir, "station-fire-centre.csv"))
+bc_map_st <- bc_map_st[bc_map_st$STATION_CODE %in% bc_analysed, ]
+bc_map_st <- sf::st_transform(sf::st_as_sf(bc_map_st, coords = c("LONGITUDE", "LATITUDE"), crs = 4326), 3005)
+bc_map_cols <- c(Cariboo = "#F3E3C3", Coastal = "#CFE3EF", Kamloops = "#F6D2C4",
+                 Northwest = "#DCE9CF", `Prince George` = "#E6DDEE", Southeast = "#F2EDC2")
+# Label positions in BC Albers metres, placed by eye clear of stations and borders.
+bc_map_lab <- data.frame(name = names(bc_map_cols),
+                         x = c(1.17e6, 0.88e6, 1.43e6, 0.61e6, 1.33e6, 1.73e6),
+                         y = c(0.79e6, 0.66e6, 0.54e6, 1.55e6, 1.21e6, 0.70e6))
+op <- par(mar = c(0, 0, 0, 0), xaxs = "i", yaxs = "i")
+plot.new()
+bb <- sf::st_bbox(bc_map_land)
+cx <- mean(bb[c("xmin", "xmax")]); cy <- mean(bb[c("ymin", "ymax")])
+hw <- bc_map_rf * par("pin")[1] * 0.0254 / 2; hh <- bc_map_rf * par("pin")[2] * 0.0254 / 2
+plot.window(xlim = c(cx - hw, cx + hw), ylim = c(cy - hh, cy + hh), asp = 1)
+plot(sf::st_geometry(bc_map_fc), col = bc_map_cols[bc_map_fc$name], border = "grey35", lwd = 0.5, add = TRUE)
+plot(sf::st_geometry(bc_map_st), pch = 21, bg = "black", col = "white", cex = 0.6, lwd = 0.4, add = TRUE)
+for (a in seq(0, 2 * pi, length.out = 13))
+  text(bc_map_lab$x + 6e3 * cos(a), bc_map_lab$y + 6e3 * sin(a), bc_map_lab$name, cex = 0.8, font = 2, col = "white")
+text(bc_map_lab$x, bc_map_lab$y, bc_map_lab$name, cex = 0.8, font = 2, col = "grey15")
+# Scale bar, 0 to 400 km, legend and representative fraction in the Pacific.
+x0 <- cx - hw + 0.05 * 2 * hw; y0 <- cy - hh + 0.07 * 2 * hh
+rect(x0 + c(0, 1e5, 2e5, 3e5), y0, x0 + c(1e5, 2e5, 3e5, 4e5), y0 + 1.4e4,
+     col = c("black", "white", "black", "white"), border = "black", lwd = 0.5)
+text(x0 + c(0, 2e5, 4e5), y0 + 4e4, c("0", "200", "400 km"), cex = 0.7)
+text(x0 + 2e5, y0 - 3.5e4, sprintf("1:%s", formatC(bc_map_rf, format = "d", big.mark = ",")), cex = 0.7)
+legend(x0 - 2e4, y0 + 1.2e5, legend = "BC Wildfire Service\nfire weather station", yjust = 0,
+       pch = 21, pt.bg = "black", col = "white", pt.cex = 0.9, bty = "n", cex = 0.7)
+xa <- cx + hw - 0.06 * 2 * hw; ya <- cy + hh - 0.14 * 2 * hh
+arrows(xa, ya, xa, ya + 9e4, length = 0.07, lwd = 1.1)
+text(xa, ya + 1.2e5, "N", cex = 0.8, font = 2)
+# Scale measured from the drawn frame, across and down, in map metres per page metre.
+bc_map_measured <- c(diff(par("usr")[1:2]) / (par("pin")[1] * 0.0254),
+                     diff(par("usr")[3:4]) / (par("pin")[2] * 0.0254))
+par(op)
+if (any(abs(bc_map_measured / bc_map_rf - 1) > 0.01)) stop(sprintf("the study map no longer prints at 1:%s", formatC(bc_map_rf, format = "d", big.mark = ",")))
 ```
 
 ## Fire Danger Systems
@@ -2537,34 +3273,36 @@ all_first_in_install_year <- all(stn_cat$first_season == stn_cat$install_year)
 retrieval <- read.csv(file.path(derived, "fire-weather-retrieval-log.csv"))
 ```
 
-The weather record was the BC Wildfire Service Weather Data Mart [@bcws2026datamart], a public directory of hourly station observations. Its catalogue layer [@bcws2026stations] listed `r nrow(stn_cat)` stations inside the basin, and `r if (all_first_in_install_year) "each first appeared in the archive in the season it was installed" else "not every station first appeared in the archive in the season it was installed"` (@tbl-stations). The data mart gave hourly precipitation, temperature, relative humidity, wind speed and direction, and once a day the six FWI1987 codes the service computed operationally.
+The weather record was the BC Wildfire Service Weather Data Mart [@bcws2026datamart], a public directory of hourly station observations. Its yearly station lists for 1991 to 2025 named `r bc_listed` stations, of which `r bc_listed_in` lay inside a fire centre. The data mart gave hourly precipitation, temperature, relative humidity, wind speed and direction, and once a day the six FWI1987 codes the service computed operationally.
 
 ```{r}
 #| label: tbl-stations
-#| tbl-cap: !expr sprintf("The weather record. Season counts ran from %d to %d. A season was kept when coverage reached 95 per cent and no single gap exceeded 24 hours, and was otherwise dropped. A station was not reporting in a season with no record. Coverage was the share of the 1 April to 30 September hours in which temperature, humidity and wind were all observed, before any gap filling.", min(cover$year), max(cover$year))
+#| tbl-cap: "Weather record by fire centre. Seasons kept, seasons in which at least 95% of the 1 April to 30 September hours were observed and no gap exceeded 24 hours."
 #| echo: false
+# The timezone check is read here because the supplement chunk reports it.
 tz <- read.csv(file.path(derived, "timezone-verification.csv"))
-
-agg <- do.call(rbind, lapply(split(cover, cover$station_name), function(d) {
-  k <- subset(d, status == "kept")
-  data.frame(
-    Station = station_prose(d$station_name[1]),
-    `Station number` = as.character(stn_cat$STATION_CODE[match(d$station_name[1], stn_cat$STATION_NAME)]),
-    `Elevation (m)` = round(d$elevation_m[1]),
-    Installed = as.character(stn_cat$install_year[match(d$station_name[1], stn_cat$STATION_NAME)]),
-    `First season kept` = as.character(ifelse(nrow(k), min(k$year), NA)),
-    `Last season kept` = as.character(ifelse(nrow(k), max(k$year), NA)),
-    `Seasons kept` = nrow(k),
-    `Seasons dropped` = sum(d$status == "dropped, coverage"),
-    `Not reporting` = sum(d$status %in% c("station not reporting", "no data in window")),
-    `Median coverage (%)` = sprintf("%.1f", 100 * median(k$observed_fraction)),
-    check.names = FALSE)
-}))
-agg <- agg[order(-agg$`Seasons kept`), ]
-fmt_tbl(agg, right = c("Station number", "Median coverage (%)"))
+# The weather record by fire centre, from the kept seasons of the analysed stations.
+bc_st_tab <- data.frame(code = bc_analysed,
+                        centre = sub(" Fire Centre", "", bc_stn_fc$MOF_FIRE_CENTRE_NAME[match(bc_analysed, bc_stn_fc$STATION_CODE)]),
+                        elev = bc_stn_fc$ELEVATION_M[match(bc_analysed, bc_stn_fc$STATION_CODE)],
+                        n = as.integer(bc_seasons_each[as.character(bc_analysed)]),
+                        first = tapply(bc_kept$year, bc_kept$station_code, min)[as.character(bc_analysed)])
+bc_st_row <- function(d, name) data.frame(
+  `Fire centre` = name,
+  Stations = nrow(d),
+  `Seasons kept, median (range)` = sprintf("%s (%d–%d)", format(median(d$n)), min(d$n), max(d$n)),
+  `Stations kept before 1998` = sum(d$first < 1998),
+  `Elevation (m)` = sprintf("%s–%s", n_fmt(round(min(d$elev))), n_fmt(round(max(d$elev)))),
+  check.names = FALSE)
+bc_st_out <- rbind(do.call(rbind, lapply(split(bc_st_tab, bc_st_tab$centre), function(d) bc_st_row(d, d$centre[1]))),
+                   bc_st_row(bc_st_tab, "British Columbia"))
+if (sum(bc_st_out$Stations[-nrow(bc_st_out)]) != length(bc_analysed) ||
+    bc_st_out$`Stations kept before 1998`[nrow(bc_st_out)] != bc_pre1998)
+  stop("the station table no longer agrees with the Weather Record counts")
+fmt_tbl(bc_st_out, right = c("Seasons kept, median (range)", "Elevation (m)"))
 ```
 
-The record kept under the coverage rule was `r n_kept` station-seasons across `r n_stations_kept` stations over `r yr_first` to `r yr_last`, `r n_seasons` distinct seasons.
+A station entered the analysis with at least 15 seasons that met the coverage rule below. Of the `r bc_listed_in` stations, `r length(bc_scan15)` met it. After quality control, `r bc_lost_name` in `r bc_lost_centre` kept `r bc_lost_kept`, so `r length(bc_analysed)` stations were analysed. They numbered `r bc_per_centre[["Cariboo"]]` in Cariboo, `r bc_per_centre[["Coastal"]]` in Coastal, `r bc_per_centre[["Kamloops"]]` in Kamloops, `r bc_per_centre[["Northwest"]]` in Northwest, `r bc_per_centre[["Prince George"]]` in Prince George and `r bc_per_centre[["Southeast"]]` in Southeast (@tbl-stations). Each kept `r min(bc_seasons_each)` to `r max(bc_seasons_each)` seasons, with a median of `r median(bc_seasons_each)`, and only `r bc_pre1998` kept a season before 1998. At all `r nrow(bc_tz)` stations, the daily FWI1987 codes were stamped at hour 12 and at no other hour. The 13:00 observation therefore took the same stamped hour across the province.
 
 ```{r}
 #| label: coverage-counts
@@ -2585,15 +3323,13 @@ pct_filled_pre2000 <- fill_share(kept[kept$year < 2000, ])
 max_filled <- max(kept$filled_hours)
 ```
 
-Of the `r n_dropped` seasons dropped for coverage, `r n_dropped_pre2000` fell before 2000, and the `r station_prose(late_station)` station reported only from `r max(first_report)`.
-
 ### Season Window
 
 The window was fixed by calendar in every season, 1 May to 30 September, 153 days, with the calculation started on 1 April. It replaced the Canadian start rules, which began the calculation three days after the snow cover disappeared [@cffdg2025fwi2025, p. 48]. Where snow cover was not significant, the calculation began "on the third successive day that noon temperatures of 12 °C or higher have been recorded" [@lawson2008weather, p. 14]. The 2025 report called both rules "simply surrogates for the harder to observe state where the organic layer in the forest has thawed" [@cffdg2025fwi2025, p. 48]. These stations, like the fire weather stations of @hanes2020overwinter, did not report through the winter. The calendar start could precede thaw at the two highest stations, Brenda Mines and McCuddy. At those two stations, the Duff Moisture Code and the Drought Code dried from 1 April whether or not the organic layer had thawed.
 
 ### Gaps and Startup
 
-Runs of missing temperature, humidity or wind up to 24 hours were filled by linear interpolation and missing precipitation was set to zero. Hours with a missing temperature, humidity or wind value were `r sprintf("%.2f", pct_filled)` per cent of the kept hours, `r sprintf("%.2f", pct_filled_pre2000)` per cent before 2000, and no kept season had more than `r max_filled`. A station-season was kept only where at least 95 per cent of the 1 April to 30 September hours were observed and no single gap exceeded 24 hours. Filling gaps with no rain biased danger upward, more in the early seasons where coverage was worse, so it worked against an increasing trend. The filling was the same in all three series and was unlikely to move a contrast. The two versions took rain differently, by event in FWI2025 and by day in FWI1987, so a filled rain gap need not have acted equally on each.
+Runs of missing temperature, humidity or wind up to 24 hours were filled by linear interpolation and missing precipitation was set to zero. Hours with a missing temperature, humidity or wind value were `r sprintf("%.2f", bc_fill(bc_kept))`% of the kept hours, `r sprintf("%.2f", bc_fill(bc_kept[bc_kept$year < 2000, ]))`% before 2000, and no kept season had more than `r max(bc_kept$filled_hours)`. A season was kept at a station only where at least 95% of the 1 April to 30 September hours were observed and no single gap exceeded 24 hours. Filling gaps with no rain biased danger upward, more in the early seasons where coverage was worse, so it worked against an increasing trend. The filling was the same in all three series and was unlikely to move a contrast. The two versions took rain differently, by event in FWI2025 and by day in FWI1987, so a filled rain gap need not have acted equally on each.
 
 Each station-season started from a Fine Fuel Moisture Code of 85, a Duff Moisture Code of 6 and a Drought Code of 15, the startup values of both versions [@lawson2008weather, p. 14; @cffdg2025fwi2025, p. 49]. The 2025 report described them as "estimates of moisture content in these fuel layers after three days of drying from a fully saturated starting point" [@cffdg2025fwi2025, p. 49]. The Drought Code was not overwintered, that is carried over the winter into the next spring, because the stations reported no winter weather. Operationally, "the western provinces regularly overwinter the DC" [@hanes2020overwinter, p. 2]. The Drought Code therefore still reflected its startup value in early May in every season, as reported in Supplementary Material S1. The restart was shared, but the two versions dried the code at different rates from 1 April, so the three series had already separated by 1 May.
 
@@ -2664,7 +3400,67 @@ cd_pre <- do.call(rbind, lapply(split(completeness, completeness$decade), functi
 cd_pre <- cd_pre[order(cd_pre$decade), ]
 ```
 
-Ignitions came from the BC Wildfire Service historical incident record [@bcws2026incidents], clipped to the basin, `r n_fmt(n_total_incidents)` incidents over the `r sa("first_year")` to `r sa("last_year")` seasons. Only `r n_fmt(n_dated)` of them, `r pct_dated` per cent, had an ignition date and could enter a daily series. The share with a recorded cause also changed over the record.
+```{python}
+#| label: bc-incident-centres
+#| output: false
+# Each province incident with the fire centre it lies in, joined as
+# build-ignition-series-bc joins them. The join takes seconds here and half an
+# hour in R, so Fire Activity reads the saved table.
+def bc_incident_centres() -> None:
+    import geopandas as gpd
+
+    # BC Wildfire Fire Incident Locations, Historical,
+    # WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP,
+    # https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-incident-locations-historical
+    ig = gpd.read_file(os.path.join(BC_DIR, "incidents-bc.gpkg"))
+    # BC Wildfire Fire Centres, WHSE_LEGAL_ADMIN_BOUNDARIES.DRP_MOF_FIRE_CENTRES_SP,
+    # https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-centres
+    centres = gpd.read_file(os.path.join(BC_DIR, "fire-centres.json"))[["MOF_FIRE_CENTRE_NAME", "geometry"]]
+    ig = gpd.sjoin(ig, centres, how="left", predicate="within")
+    ig["IGNITION_DATE"] = pd.to_datetime(ig.IGNITION_DATE, errors="coerce").dt.strftime("%Y-%m-%d")
+    ig[["FIRE_NUMBER", "FIRE_YEAR", "FIRE_TYPE", "IGNITION_DATE", "FIRE_CAUSE", "CURRENT_SIZE",
+        "MOF_FIRE_CENTRE_NAME"]].to_csv(os.path.join(BC_DIR, "incidents-centre.csv"), index=False)
+
+
+if not os.path.exists(os.path.join(BC_DIR, "incidents-centre.csv")):
+    bc_incident_centres()
+```
+
+```{r}
+#| label: bc-fire-activity-numbers
+#| output: false
+# Province ignition facts stated in Fire Activity and Ignition Models, from 1998 to
+# 2025 inside a fire centre, read from the incident table bc-incident-centres saved.
+# BC Wildfire Fire Incident Locations, Historical,
+# WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP,
+# https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-incident-locations-historical
+bc_inc <- read.csv(file.path(bc_dir, "incidents-centre.csv"), stringsAsFactors = FALSE)
+bc_inc <- bc_inc[bc_inc$FIRE_YEAR >= 1998 & bc_inc$FIRE_YEAR <= 2025 &
+                 !is.na(bc_inc$MOF_FIRE_CENTRE_NAME) & nzchar(bc_inc$MOF_FIRE_CENTRE_NAME), ]
+bc_types <- table(bc_inc$FIRE_TYPE)
+bc_fire <- bc_inc[bc_inc$FIRE_TYPE == "Fire", ]
+bc_fire$date <- as.Date(bc_fire$IGNITION_DATE)
+if (any(is.na(bc_fire$date))) stop("an ignition now lacks a date; revise Fire Activity")
+bc_season <- bc_fire[as.integer(format(bc_fire$date, "%m")) %in% 5:9, ]
+bc_by_centre <- sort(table(sub(" Fire Centre", "", bc_season$MOF_FIRE_CENTRE_NAME)))
+bc_cause <- table(ifelse(is.na(bc_season$FIRE_CAUSE) | !nzchar(bc_season$FIRE_CAUSE), "Unknown", bc_season$FIRE_CAUSE))
+if (!setequal(names(bc_cause), c("Lightning", "Person", "Unknown")))
+  stop("the ignition causes have changed")
+# Share under 0.1 ha among ignitions with a recorded size, in 1998 and 1999 and in
+# each later decade.
+bc_size <- suppressWarnings(as.numeric(bc_fire$CURRENT_SIZE))
+bc_period <- ifelse(bc_fire$FIRE_YEAR < 2000, "early", paste0(bc_fire$FIRE_YEAR %/% 10 * 10, "s"))
+bc_small <- tapply(bc_size < 0.1, bc_period, mean, na.rm = TRUE) * 100
+bc_small_later <- range(bc_small[names(bc_small) != "early"])
+if (!(bc_small[["early"]] < bc_small_later[1])) stop("small fires no longer rose after 1999")
+# Core stations per fire centre, from build-ignition-series-bc.
+bc_core <- unique(read.csv(file.path(bc_dir, "centre-daily.csv"))[, c("fire_centre", "n_core")])
+bc_core$fire_centre <- sub(" Fire Centre", "", bc_core$fire_centre)
+bc_core_min <- bc_core$fire_centre[bc_core$n_core == min(bc_core$n_core)]
+bc_core_max <- bc_core$fire_centre[bc_core$n_core == max(bc_core$n_core)]
+```
+
+Ignitions came from the BC Wildfire Service historical incident record [@bcws2026incidents], joined to the fire centres by location. From 1998 to 2025, the record held `r n_fmt(nrow(bc_inc))` incidents inside a fire centre. Only the `r n_fmt(nrow(bc_fire))` typed "Fire" were counted as ignitions. Of the rest, `r n_fmt(bc_types[["Nuisance Fire"]])` were typed "Nuisance Fire" and `r n_fmt(bc_types[["Smoke Chase"]])` "Smoke Chase". Every ignition had a date, and `r n_fmt(nrow(bc_season))` fell between 1 May and 30 September. They ranged from `r n_fmt(bc_by_centre[[1]])` in `r names(bc_by_centre)[1]` Fire Centre to `r n_fmt(bc_by_centre[[length(bc_by_centre)]])` in `r names(bc_by_centre)[length(bc_by_centre)]` Fire Centre. Lightning caused `r n_fmt(bc_cause[["Lightning"]])`, people caused `r n_fmt(bc_cause[["Person"]])`, and `r n_fmt(bc_cause[["Unknown"]])` had no recorded cause.
 
 ```{r}
 #| label: completeness-by-decade
@@ -2697,8 +3493,6 @@ small <- do.call(rbind, lapply(split(ign_sz, ign_sz$decade), function(d) {
 }))
 stopifnot(sum(small$n_sized) == sum(completeness$n_sized))
 ```
-
-By decade, the share of incidents with an ignition date was `r max(cd[["Dated %"]])` per cent in the `r paste(cd$Decade[cd[["Dated %"]] == max(cd[["Dated %"]])], collapse = " and ")` and lowest at `r min(cd[["Dated %"]])` per cent in the `r cd$Decade[which.min(cd[["Dated %"]])]`. The share with a recorded cause was highest at `r max(cd[["Attributed %"]])` per cent in the `r cd$Decade[which.max(cd[["Attributed %"]])]` and lowest at `r min(cd[["Attributed %"]])` per cent in the `r cd$Decade[which.min(cd[["Attributed %"]])]`.
 
 ```{r}
 #| label: ignition-caption
@@ -2750,31 +3544,41 @@ legend("bottomleft", legend = c("dated", "cause attributed"),
 par(op)
 ```
 
-@fig-ignitions showed the records season by season, and the fall of both completeness measures after 2000 made the cause split unreadable as an ignition trend. Three response series were therefore modelled, lightning, person-caused and all causes together, because the all-cause series was unaffected by cause coding and so decided any disagreement. Recording of small fires also changed over the record. Among incidents with a recorded size, the share under 0.1 ha was `r min(small$pct_small)` per cent in the `r small$decade[which.min(small$pct_small)]` and `r max(small$pct_small)` per cent in the `r small$decade[which.max(small$pct_small)]`. The all-cause danger coefficient was therefore estimated at three minimum fire sizes, no limit, one hectare and four hectares.
+Three response series were modelled in each fire centre, lightning, person-caused and all causes together. Recording of small fires changed over the record. Among ignitions with a recorded size, the share under 0.1 ha was `r sprintf("%.1f", bc_small[["early"]])`% in 1998 and 1999, against `r sprintf("%.1f", bc_small_later[1])`% to `r sprintf("%.1f", bc_small_later[2])`% in each later decade. The all-cause danger coefficient was therefore also estimated at minimum sizes of 1 ha and 4 ha.
 
 ## Statistical Analysis
 
 ### Trends
 
-Trends were estimated with the Theil-Sen slope [@sen1968slope] and tested with the Mann-Kendall test [@mann1945nonparametric] at each station, over its kept seasons from `r yr_first` to `r yr_last`. Both were computed on the actual season years, so that a gap was kept as a gap. A station entered the trend tests only with at least 15 kept seasons. That rule left out West Kelowna, which had `r sum(toupper(kept$station_name) == "WEST KELOWNA")` kept seasons.
+Trends were estimated with the Theil-Sen slope [@sen1968slope] and tested with the Mann-Kendall test [@mann1945nonparametric] at each station, over its kept seasons from `r yr_first` to `r yr_last`. Both were computed on the actual season years, so that a gap was kept as a gap. A station entered the trend tests only with at least 15 kept seasons.
 
 Significance was assessed under the variance correction of @hamed1998mmk for serial correlation, without which the test rejected too often on trendless series [@yue2002autocorrelation; @bayazit2007prewhiten]. The correction multiplied the variance of the test statistic by the ratio of the nominal to the effective sample size. The effective sample size was the number of independent seasons the correlated record was worth. The ratio could exceed one, which raised the variance, or fall below one, which lowered it. The correction counted lags in observations rather than years, so across a gap left by the coverage rule it was understated. A q value was the p value after correction for multiple testing.
 
-Within each station's twelve metrics in each series, p values were corrected by the false discovery rate procedure of @benjamini1995fdr. @benjamini2001dependency proved that it still controlled that rate under positive regression dependency, assumed here. The families, one per station and series, shared one basin's weather, so tests in different families were positively dependent as well as tests within one. The family was set at the station because each trend was a question about one station's record. The confidence interval on a slope was the percentile interval over 2,000 moving-block bootstrap resamples of seasons.
+Within each station's twelve metrics in each series, p values were corrected by the false discovery rate procedure of @benjamini1995fdr. @benjamini2001dependency proved that it still controlled that rate under positive regression dependency, assumed here. The families, one per station and series, shared the weather of neighbouring stations, so tests in different families were positively dependent as well as tests within one. The family was set at the station because each trend was a question about one station's record. The confidence interval on a slope was the percentile interval over 2,000 moving-block bootstrap resamples of seasons.
 
 ### Slope Differences
 
 The difference between the Theil-Sen slopes of two series was tested by a moving-block bootstrap, because the three series were mutually dependent and serially correlated [@kunsch1989bootstrap; @politis1994stationary]. The difference was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. Each of the 4,000 replicates drew blocks of consecutive seasons with replacement and recomputed both slopes on the same resampled seasons, keeping the pairing between series [@wilks1997resampling]. Each resampled season kept its own year, here and in the slope interval. The difference test drew twice the replicates of the slope interval, because its p value was read from the tail of the resampled distribution and then corrected for false discovery. Blocks were `r paste(sort(unique(vapply(as.integer(table(kept$station_name)[table(kept$station_name) >= 15]), block_length, integer(1)))), collapse = ' or ')` seasons long for station records of `r min(table(kept$station_name)[table(kept$station_name) >= 15])` to `r max(table(kept$station_name))` seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. The interval on the difference was the percentile interval. The two-sided p value followed the first guideline of @hall1991guidelines and was corrected for false discovery rate within the twelve metrics of one contrast at one station. The resampled differences were centred on the observed difference, and p was the share of them at least as far from it as the observed difference was from zero.
 
+### Fire Centres
+
+Each fire centre, and the province, was summarised by the median over its stations of each station's slope, slope difference or change in a count. The change in a count between two series was the mean over a station's seasons of their difference in days.
+
+Seasonal values stayed correlated between distant stations. The median correlation of seasonal mean FWI between two stations was `r bc_corr_at("(0, 50]")` within 50 km, `r bc_corr_at("(300, 400]")` at 300 to 400 km and `r bc_corr_at("(800, 1200]")` at 800 to 1,200 km. Resampling stations as independent units would therefore have overstated the precision of a median.
+
+The interval and p value came instead from a moving-block bootstrap of the 35 seasons from 1991 to 2025, in blocks of `r bc_block_word` consecutive seasons, the rule of the slope intervals. Each of 2,000 resamples drew one sequence of seasons and applied it to every station. @wilks1997resampling applied "the same block resampling procedure" to every element of a vector series in this way [p. 75]. The resampled statistics then carried the correlation between stations "without the necessity of explicitly modeling those cross correlations" [@wilks1997resampling, p. 75]. The interval was the 2.5th to 97.5th percentile of the 2,000 medians, and the p value was null-centred as for slope differences [@hall1991guidelines].
+
+Within each fire centre and the province, p values were corrected by the false discovery rate procedure of @benjamini1995fdr. A family was the twelve metrics of one series or slope difference, or the three fixed-threshold counts of one change. The share of stations with a positive value was also reported.
+
 ### Ignition Models
 
-Daily ignition counts were modelled by negative binomial regression with a log link [@lawless1987negbin], in the daily form of @plucinski2014bushfires. The linear predictor contained the series' Fire Weather Index averaged over the `r n_core` core stations that day. It also contained two annual harmonics in day of year after @martell1989seasonal, and season as a factor. The core stations were those present in at least 80 per cent of the kept seasons, and the number of them reporting that day was a further term. The season factor gave each season its own intercept, so the danger coefficient was identified only from day-to-day variation inside a season. Within a season, reporting completeness and cause coding did not change. The lightning model had no strike term, because no public record of strikes covered the seasons. The Canadian Lightning Detection Network "was established in 1998 and consists of over 80 lightning sensors distributed across Canada" [@eccc2016cldn], `r 1998 - yr_first` years after this record began. Environment and Climate Change Canada "does not have a website for historical lightning", and historical data came "by contacting your weather service" [@eccc2018lightningfaq]. Stationarity was tested by an interaction between the danger term and season number. This was the count form of the period by intensity interactions that @granville2022case fitted to industrial fires in Ontario from 1976 to 2019. The season effect followed @magnussen2012bc, whose year-specific British Columbia models showed coefficients varying between years "typically in excess of 100%" [@magnussen2012bc, p. 346].
+Daily ignition counts in each fire centre were modelled by negative binomial regression with a log link [@lawless1987negbin], in the daily form of @plucinski2014bushfires. The days were 1 May to 30 September of 1998 to 2025, a window that started in 1998 because few station records began earlier. The linear predictor contained the series' Fire Weather Index averaged over the centre's core stations that day. It also contained two annual harmonics in day of year after @martell1989seasonal, season as a factor, and the number of core stations reporting that day. The core stations were those reporting in at least 80% of seasons, from `r min(bc_core$n_core)` in `r paste(bc_core_min, collapse = " and ")` to `r max(bc_core$n_core)` in `r paste(bc_core_max, collapse = " and ")`. The season factor gave each season its own intercept, so the danger coefficient was identified only from day-to-day variation inside a season. The lightning model had no strike term. Environment and Climate Change Canada "does not have a website for historical lightning", and historical data came "by contacting your weather service" [@eccc2018lightningfaq]. The season effect followed @magnussen2012bc, whose year-specific British Columbia models showed coefficients varying between years "typically in excess of 100%" [@magnussen2012bc, p. 346].
 
-Predictive skill was compared by the blocked cross-validation that @roberts2017crossvalidation recommended, in the leave-one-year-out form of @magnussen2012bc. Each season was left out in turn and scored by its log likelihood under the model refitted without it, the strictly proper logarithmic score of @gneiting2007scoring. The scores were comparable because the three series were scored on the same days. The three were close to transformations of one another, so a small difference in held-out likelihood was not read as a difference in predictive power [@eastaugh2012cautionary].
+Predictive skill for the lightning and all-cause series was compared by the blocked cross-validation that @roberts2017crossvalidation recommended, in the leave-one-year-out form of @magnussen2012bc. Each season was left out in turn and scored by its log likelihood under the model refitted without it, the strictly proper logarithmic score of @gneiting2007scoring. The scores were comparable because the three series were scored on the same days. The three were close to transformations of one another, so a small difference in held-out likelihood was not read as a difference in predictive power [@eastaugh2012cautionary].
 
 ### Detectable Trend
 
-Following @weatherhead1998detection, the minimum detectable trend was the slope at which a two-sided test at alpha 0.05 reached 90 per cent power. The detectable trend was computed for each metric at each station, over that station's `r min(table(kept$station_name)[table(kept$station_name) >= 15])` to `r max(table(kept$station_name))` kept seasons. The power was computed from the residual spread of that metric about its own Theil-Sen line. The slope was divided by 0.93, the efficiency taken for the Theil-Sen estimator against least squares under normal errors. It was then inflated for serial correlation by the factor @weatherhead1998detection derived for first-order autoregressive noise, the square root of (1 + phi) / (1 − phi). Phi was the lag-one autocorrelation of the residuals in season order, bounded between 0 and 0.9.
+Following @weatherhead1998detection, the minimum detectable trend was the slope at which a two-sided test at alpha 0.05 reached 90 per cent power. The detectable trend was computed for each metric at each station, over that station's `r min(bc_seasons_each)` to `r max(bc_seasons_each)` kept seasons. The power was computed from the residual spread of that metric about its own Theil-Sen line. The slope was divided by 0.93, the efficiency taken for the Theil-Sen estimator against least squares under normal errors. It was then inflated for serial correlation by the factor @weatherhead1998detection derived for first-order autoregressive noise, the square root of (1 + phi) / (1 − phi). Phi was the lag-one autocorrelation of the residuals in season order, bounded between 0 and 0.9.
 
 # Results {#sec-results}
 
@@ -2829,8 +3633,10 @@ Results followed the order of the design. Where each absolute threshold fell in 
 ## Threshold Positions
 
 ```{r}
-#| label: tbl-thresholds
-#| tbl-cap: "Where each absolute threshold fell in each series' own 1991 to 2020 reference distribution, averaged over stations. A threshold at the same percentile in every series would have meant the three series were interchangeable for counting extremes. The reference median was the median of that component over the same distribution. Days per season above were the mean over every kept station-season from 1991 to 2025."
+#| label: threshold-positions
+#| output: false
+# Where each absolute threshold fell in each series' own reference distribution. The
+# table this built was dropped on 2026-12-05; later basin sentences still read tp.
 tp <- do.call(rbind, lapply(
   split(thresh_pct, list(thresh_pct$series, thresh_pct$component,
                          thresh_pct$threshold), drop = TRUE),
@@ -2855,7 +3661,6 @@ tp$`Days per season above` <- round(mapply(days_above, key[, 1], key[, 2],
                                            as.numeric(key[, 3])), 1)
 tp <- tp[order(tp$Component, tp$Threshold, tp$Series), ]
 rownames(tp) <- NULL
-fmt_tbl(tp)
 ```
 
 ```{r}
@@ -2890,7 +3695,219 @@ gap19 <- gap_at(fwi19)
 gap30 <- gap_at(fwi30)
 ```
 
-The 2025 report stated that "an FFMC of 91 in FWI1987 should correspond to an FFMC of approximately 91 in FWI2025" [@cffdg2025fwi2025, p. 17]. Across the three series, the statement held for the value and not for the count of days above it (@tbl-thresholds). Over the reference period of 1991 to 2020, the three reference medians of the Fine Fuel Moisture Code lay within `r sprintf("%.1f", med_spread)` units of each other. A Fine Fuel Moisture Code of 91 fell at percentile `r p_s1` of the S1 distribution, `r p_s2` of S2 and `r p_s3` of S3. The percentile moved by up to `r sprintf("%.1f", pct_spread)` points from its S1 position. Across every kept station-season, the same threshold selected `r sprintf("%.1f", abs(day_gap))` `r if (day_gap >= 0) "more" else "fewer"` days per season under S3 than under S1, a difference of `r sprintf("%.0f", abs(day_gap_pct))` per cent. Under the migration, the count above a Fire Weather Index of 19 moved by `r sprintf("%+.1f", gap19)` days per season and above 30 by `r sprintf("%+.1f", gap30)`.
+```{r}
+#| label: bc-results-numbers
+#| output: false
+# Province and fire centre numbers quoted in the Results, read from the saved
+# summaries. The sentences type their directions, extremes and "none" in words, so
+# each is checked here and the render stops if a rebuilt summary contradicts one.
+bc_cs <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
+bc_te <- read.csv(file.path(derived, "bc-trend-estimates.csv"))
+bc_sdf <- read.csv(file.path(derived, "bc-slope-differences.csv"))
+bc_shs <- read.csv(file.path(derived, "bc-station-count-shifts.csv"))
+BC <- "British Columbia"
+if (is.null(bc_cs$q)) stop("bc-centre-summary.csv has no q column; rebuild it")
+bc_row <- function(kind, s, m, g = BC) {
+  r <- bc_cs[bc_cs$group == g & bc_cs$kind == kind & bc_cs$series_or_contrast == s &
+             bc_cs$metric == m, ]
+  if (nrow(r) != 1) stop("no single summary row for ", paste(g, kind, s, m))
+  r
+}
+bc_rows <- function(kind, s, m) bc_cs[bc_cs$group != BC & bc_cs$kind == kind &
+                                      bc_cs$series_or_contrast == s & bc_cs$metric == m, ]
+# Number formats. Negative values take a true minus sign. A q value below 0.1 takes
+# three decimals and one above takes two, as p values take three.
+bc_n <- function(x, d = 2) sub("^-", "−", formatC(x, format = "f", digits = d))
+bc_ci <- function(r, d = 2) paste0("95% CI [", bc_n(r$lower, d), ", ", bc_n(r$upper, d), "]")
+bc_p <- function(p) if (p < 0.001) "*p* < 0.001" else paste("*p* =", formatC(p, format = "f", digits = 3))
+bc_qtxt <- function(q) paste("*q* =", formatC(q, format = "f", digits = if (q < 0.1) 3 else 2))
+bc_iqr <- function(v, d = 2) {
+  v <- quantile(v, c(0.25, 0.75), na.rm = TRUE)
+  paste(bc_n(v[[1]], d), "to", bc_n(v[[2]], d))
+}
+bc_pct <- function(x) paste0(formatC(100 * x, format = "f", digits = 0), "%")
+bc_word <- function(n) c("none", "one", "two", "three", "four", "five", "six", "seven",
+                         "eight", "nine", "ten", "eleven", "twelve")[n + 1]
+bc_series_of <- c(s1 = "s1", s2 = "s2", s3 = "s3")
+
+# Trends across the province.
+bc_stations_n <- length(unique(bc_te$station_code))
+bc_fwi_tr <- lapply(bc_series_of, function(s) bc_row("trend", s, "mean_fwi"))
+bc_fwi_iqr <- lapply(bc_series_of, function(s)
+  bc_iqr(bc_te$slope[bc_te$series == s & bc_te$metric == "mean_fwi"]))
+bc_fwi_share <- unique(vapply(bc_fwi_tr, function(r) bc_pct(r$share_positive), ""))
+if (length(bc_fwi_share) != 1) stop("the share of positive FWI slopes differs between series")
+bc_tr_bc <- bc_cs[bc_cs$group == BC & bc_cs$kind == "trend", ]
+bc_tr_pass <- vapply(bc_series_of, function(s)
+  sum(bc_tr_bc$q[bc_tr_bc$series_or_contrast == s] < 0.05), numeric(1))
+bc_tr_never <- sort(names(which(tapply(bc_tr_bc$q, bc_tr_bc$metric, min) >= 0.05)))
+if (!identical(bc_tr_never, c("n_fwi_gt30", "n_isi_p95", "peak_dc")))
+  stop("the province metrics that passed under no series have changed")
+bc_te_sig <- bc_te[!is.na(bc_te$q) & bc_te$q < 0.05, ]
+bc_te_sig_up <- sum(bc_te_sig$slope > 0)
+
+# Trends by fire centre, under FWI1987 on the 13:00 observation.
+bc_c_fwi <- bc_rows("trend", "s1", "mean_fwi")
+bc_c_fwi_hi <- bc_c_fwi[which.max(bc_c_fwi$median), ]
+bc_c_fwi_lo <- bc_c_fwi[which.min(bc_c_fwi$median), ]
+bc_c_19 <- bc_rows("trend", "s1", "n_fwi_gt19")
+bc_c_19_hi <- bc_c_19[which.max(bc_c_19$median), ]
+bc_c_19_lo <- bc_c_19[which.min(bc_c_19$median), ]
+bc_c_share <- range(bc_cs$share_positive[bc_cs$group != BC & bc_cs$kind == "trend" &
+                                         bc_cs$metric == "mean_fwi"])
+bc_c_tr <- bc_cs[bc_cs$group != BC & bc_cs$kind == "trend", ]
+if (any(bc_c_tr$q < 0.05)) stop("a fire centre trend now passes the false discovery rate")
+bc_c_tr_min <- bc_c_tr[which.min(bc_c_tr$q), ]
+
+# Slope differences.
+bc_sd_all <- bc_cs[bc_cs$kind == "sdiff", ]
+if (any(bc_sd_all$q < 0.05)) stop("a province or fire centre slope difference now passes")
+if (any(bc_sdf$q < 0.05, na.rm = TRUE)) stop("a station slope difference now passes")
+bc_sd_version_min <- min(bc_sd_all$q[bc_sd_all$group == BC & bc_sd_all$series_or_contrast == "version"])
+bc_dmc_s2 <- bc_row("trend", "s2", "mean_dmc")
+bc_dmc_s3 <- bc_row("trend", "s3", "mean_dmc")
+if (bc_dmc_s3$median >= bc_dmc_s2$median) stop("the hourly Duff Moisture Code trend is no longer flatter")
+bc_dmc_in <- bc_row("sdiff", "input", "mean_dmc")
+bc_dmc_in_iqr <- bc_iqr(bc_sdf$difference[bc_sdf$contrast == "input" & bc_sdf$metric == "mean_dmc"])
+bc_19_net_sd <- bc_row("sdiff", "migration", "n_fwi_gt19")
+bc_19_net_sd_iqr <- bc_iqr(bc_sdf$difference[bc_sdf$contrast == "migration" & bc_sdf$metric == "n_fwi_gt19"])
+bc_c_sd_min <- bc_sd_all[bc_sd_all$group != BC, ][which.min(bc_sd_all$q[bc_sd_all$group != BC]), ]
+
+# Shifts in the days above fixed thresholds, in days a season.
+bc_shift_iqr <- function(k, m) bc_iqr(bc_shs$shift[bc_shs$contrast == k & bc_shs$metric == m], 1)
+bc_19_v <- bc_row("shift", "version", "n_fwi_gt19")
+if (bc_19_v$share_positive != 1) stop("the version no longer adds days above FWI 19 at every station")
+bc_19_v_c <- bc_rows("shift", "version", "n_fwi_gt19")
+bc_19_v_hi <- bc_19_v_c[which.max(bc_19_v_c$median), ]
+bc_19_v_lo <- bc_19_v_c[which.min(bc_19_v_c$median), ]
+bc_19_i <- bc_row("shift", "input", "n_fwi_gt19")
+bc_19_i_c <- bc_rows("shift", "input", "n_fwi_gt19")
+bc_19_i_most <- bc_19_i_c[which.min(bc_19_i_c$median), ]
+bc_19_i_least <- bc_19_i_c[which.max(bc_19_i_c$median), ]
+bc_19_n <- bc_row("shift", "migration", "n_fwi_gt19")
+bc_19_n_c <- bc_rows("shift", "migration", "n_fwi_gt19")
+bc_19_n_lo <- bc_19_n_c[which.min(bc_19_n_c$median), ]
+bc_19_n_hi <- bc_19_n_c[which.max(bc_19_n_c$median), ]
+if (!identical(bc_19_n_c$group[bc_19_n_c$q >= 0.05], bc_19_n_hi$group))
+  stop("the fire centres whose net FWI 19 change did not pass have changed")
+if (any(c(bc_19_v_c$median <= 0, bc_19_i_c$median >= 0, bc_19_n_c$median >= 0)))
+  stop("a fire centre's FWI 19 shift changed sign")
+bc_30_v <- bc_row("shift", "version", "n_fwi_gt30")
+bc_30_i <- bc_row("shift", "input", "n_fwi_gt30")
+bc_30_n <- bc_row("shift", "migration", "n_fwi_gt30")
+if (!(bc_30_v$median > 0 && bc_30_i$median < 0 && bc_30_n$median < 0))
+  stop("the FWI 30 shifts no longer follow the FWI 19 pattern")
+bc_91_v <- bc_row("shift", "version", "n_ffmc_gt91")
+bc_91_i <- bc_row("shift", "input", "n_ffmc_gt91")
+bc_91_n <- bc_row("shift", "migration", "n_ffmc_gt91")
+bc_91_v_c <- bc_rows("shift", "version", "n_ffmc_gt91")
+bc_91_v_pass <- bc_91_v_c[bc_91_v_c$q < 0.05, ]
+bc_91_v_rest <- bc_91_v_c[bc_91_v_c$q >= 0.05, ]
+if (!identical(sort(bc_91_v_pass$group), c("Prince George", "Southeast")) || any(bc_91_v_pass$median <= 0))
+  stop("the fire centres where the version added days above FFMC 91 have changed")
+bc_91_i_c <- bc_rows("shift", "input", "n_ffmc_gt91")
+bc_91_c <- function(df, g) df[df$group == g, ]
+if (!all(c(bc_91_c(bc_91_i_c, "Kamloops")$median > 0, bc_91_c(bc_91_i_c, "Northwest")$median > 0,
+           bc_91_c(bc_91_i_c, "Prince George")$median < 0, bc_91_c(bc_91_i_c, "Southeast")$median < 0,
+           bc_91_i_c$q[bc_91_i_c$group %in% c("Kamloops", "Northwest", "Prince George", "Southeast")] < 0.05)))
+  stop("the input's FFMC 91 shifts by fire centre have changed")
+bc_91_n_c <- bc_rows("shift", "migration", "n_ffmc_gt91")
+bc_91_n_hi <- bc_91_n_c[which.max(bc_91_n_c$median), ]
+bc_91_n_lo <- bc_91_n_c[which.min(bc_91_n_c$median), ]
+
+# Burning window across the kept seasons of the analysed stations, FWI2025 series.
+bc_sm <- read.csv(file.path(bc_dir, "seasonal-metrics.csv"))
+bc_cov_k <- read.csv(file.path(derived, "bc-station-season-coverage.csv"))
+bc_cov_k <- bc_cov_k[bc_cov_k$status == "kept" & bc_cov_k$station_code %in% unique(bc_te$station_code), ]
+bc_sm <- bc_sm[paste(bc_sm$station_code, bc_sm$year) %in% paste(bc_cov_k$station_code, bc_cov_k$year), ]
+bc_win_n <- length(unique(bc_sm$station_code))
+bc_win <- function(s, k, f = mean) sprintf("%.1f", f(bc_sm[bc_sm$series == s, k], na.rm = TRUE))
+
+# Ignition models by fire centre, 1998 to 2025.
+bc_im <- read.csv(file.path(derived, "bc-centre-ignition-models.csv"))
+if (any(bc_im$coef <= 0) || any(bc_im$p >= 0.001))
+  stop("an ignition danger coefficient is no longer positive with p < 0.001")
+bc_rr <- function(r, pick) {
+  d <- bc_im[bc_im$response == r & bc_im$series == "s3", ]
+  d <- d[pick(d$coef) == d$coef, ][1, ]
+  sprintf("%.2f in %s (95%% CI [%.2f, %.2f])", exp(10 * d$coef), sub(" Fire Centre", "", d$fire_centre),
+          exp(10 * d$lower), exp(10 * d$upper))
+}
+bc_sk <- bc_im[!is.na(bc_im$loso_loglik), ]
+bc_sk_g <- split(bc_sk, paste(bc_sk$fire_centre, bc_sk$response))
+if (!all(vapply(bc_sk_g, function(d) d$series[which.max(d$loso_loglik)], "") == "s1"))
+  stop("FWI1987 on the 13:00 observation is no longer best in every skill comparison")
+bc_sk_gap <- vapply(bc_sk_g, function(d) max(d$loso_loglik) - min(d$loso_loglik), 0)
+bc_sk_txt <- function(d) paste(c(n_lightning_all = "lightning", n_total_all = "all causes")[[d$response[1]]],
+                               "in", sub(" Fire Centre", "", d$fire_centre[1]))
+bc_sk_lo <- bc_sk_g[[which.min(bc_sk_gap)]]
+bc_sk_hi <- bc_sk_g[[which.max(bc_sk_gap)]]
+
+# Province trends for the trend table, and its caption, which Quarto reads before
+# that chunk runs. The star legend names only the levels that appear in the table.
+bc_tt <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
+bc_tt <- bc_tt[bc_tt$group == "British Columbia" & bc_tt$kind == "trend", ]
+bc_star <- function(q) ifelse(q <= 0.001, "***", ifelse(q <= 0.01, "**", ifelse(q <= 0.05, "*", "")))
+bc_tt_stars <- intersect(c("*", "**", "***"), bc_star(bc_tt$q))
+bc_tt_legend <- paste(c(`*` = "\\* *q* ≤ 0.05", `**` = "\\*\\* *q* ≤ 0.01",
+                        `***` = "\\*\\*\\* *q* ≤ 0.001")[bc_tt_stars], collapse = ", ")
+bc_tt_cap <- sprintf(paste(
+  "Province trends in seasonal metrics, %d to %d. Slope, median station Theil-Sen slope a season;",
+  "95%% CI, joint moving-block bootstrap 95%% confidence interval; positive, share of the %d stations",
+  "with a positive slope; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine",
+  "Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index; %s, false discovery rate",
+  "within the twelve metrics of each series."),
+  min(bc_kept$year), max(bc_kept$year), bc_stations_n, bc_tt_legend)
+```
+
+The version and the input moved the count of days above each fixed threshold, by different amounts in each fire centre (@fig-trigger-days). Across the province, `r SERIES_PROSE[["s2"]]` added `r bc_n(bc_19_v$median, 1)` days a season above FWI 19 to FWI1987 (IQR = `r bc_shift_iqr("version", "n_fwi_gt19")`, `r bc_ci(bc_19_v, 1)`, `r bc_p(bc_19_v$p_two_sided)`). That addition held at all `r bc_19_v$n_stations` stations. It was largest in `r bc_19_v_hi$group`, `r bc_n(bc_19_v_hi$median, 1)` days (`r bc_ci(bc_19_v_hi, 1)`), and smallest in `r bc_19_v_lo$group`, `r bc_n(bc_19_v_lo$median, 1)` days (`r bc_ci(bc_19_v_lo, 1)`). Hourly weather changed the count by `r bc_n(bc_19_i$median, 1)` days (IQR = `r bc_shift_iqr("input", "n_fwi_gt19")`, `r bc_ci(bc_19_i, 1)`, `r bc_p(bc_19_i$p_two_sided)`). The input changed the count most in `r bc_19_i_most$group`, `r bc_n(bc_19_i_most$median, 1)` days (`r bc_ci(bc_19_i_most, 1)`), and least in `r bc_19_i_least$group`, `r bc_n(bc_19_i_least$median, 1)` days (`r bc_ci(bc_19_i_least, 1)`). The net change was `r bc_n(bc_19_n$median, 1)` days (IQR = `r bc_shift_iqr("migration", "n_fwi_gt19")`, `r bc_ci(bc_19_n, 1)`, `r bc_p(bc_19_n$p_two_sided)`). It ranged from `r bc_n(bc_19_n_lo$median, 1)` days in `r bc_19_n_lo$group` (`r bc_ci(bc_19_n_lo, 1)`) to `r bc_n(bc_19_n_hi$median, 1)` days in `r bc_19_n_hi$group` (`r bc_ci(bc_19_n_hi, 1)`, `r bc_qtxt(bc_19_n_hi$q)`). `r bc_19_n_hi$group` was the one centre whose net change did not pass. Days above FWI 30 followed the same pattern at a smaller size. The version added `r bc_n(bc_30_v$median, 1)` days (`r bc_ci(bc_30_v, 1)`), the input changed the count by `r bc_n(bc_30_i$median, 1)` (`r bc_ci(bc_30_i, 1)`), and the net change was `r bc_n(bc_30_n$median, 1)` (`r bc_ci(bc_30_n, 1)`).
+
+Days above FFMC 91 moved by region rather than across the province. Across the province, the version added `r bc_n(bc_91_v$median, 1)` days a season (`r bc_ci(bc_91_v, 1)`, `r bc_p(bc_91_v$p_two_sided)`). The input changed the count by `r bc_n(bc_91_i$median, 1)` (`r bc_ci(bc_91_i, 1)`, `r bc_p(bc_91_i$p_two_sided)`), and the net change was `r bc_n(bc_91_n$median, 1)` (`r bc_ci(bc_91_n, 1)`, `r bc_p(bc_91_n$p_two_sided)`). The version added `r bc_n(bc_91_c(bc_91_v_c, "Prince George")$median, 1)` days in Prince George (`r bc_ci(bc_91_c(bc_91_v_c, "Prince George"), 1)`) and `r bc_n(bc_91_c(bc_91_v_c, "Southeast")$median, 1)` in Southeast (`r bc_ci(bc_91_c(bc_91_v_c, "Southeast"), 1)`). In the other four centres it changed the count by `r bc_n(min(bc_91_v_rest$median), 1)` to `r bc_n(max(bc_91_v_rest$median), 1)` days, and none of those passed. The input added `r bc_n(bc_91_c(bc_91_i_c, "Kamloops")$median, 1)` days in Kamloops (`r bc_ci(bc_91_c(bc_91_i_c, "Kamloops"), 1)`) and `r bc_n(bc_91_c(bc_91_i_c, "Northwest")$median, 1)` in Northwest (`r bc_ci(bc_91_c(bc_91_i_c, "Northwest"), 1)`). It changed the count by `r bc_n(bc_91_c(bc_91_i_c, "Prince George")$median, 1)` days in Prince George (`r bc_ci(bc_91_c(bc_91_i_c, "Prince George"), 1)`) and `r bc_n(bc_91_c(bc_91_i_c, "Southeast")$median, 1)` in Southeast (`r bc_ci(bc_91_c(bc_91_i_c, "Southeast"), 1)`). The net change ranged from `r bc_n(bc_91_n_hi$median, 1)` days in `r bc_91_n_hi$group` (`r bc_ci(bc_91_n_hi, 1)`) to `r bc_n(bc_91_n_lo$median, 1)` in `r bc_91_n_lo$group` (`r bc_ci(bc_91_n_lo, 1)`).
+
+```{r}
+#| label: fig-trigger-days
+#| fig-width: 6.5
+#| fig-height: 4.2
+#| fig-dpi: 300
+#| fig-cap: "Change in days above fixed thresholds by fire centre. FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; bars, 95% confidence intervals; open symbols, *q* ≥ 0.05."
+# Change in days above the three fixed thresholds, by fire centre and province.
+# Filled symbols passed the false discovery rate correction within their family.
+bc_fs <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
+bc_fs <- bc_fs[bc_fs$kind == "shift", ]
+bc_fig_groups <- c("British Columbia", sort(setdiff(unique(bc_fs$group), "British Columbia")))
+bc_fig_metrics <- c(n_fwi_gt19 = "Days above FWI 19", n_fwi_gt30 = "Days above FWI 30",
+                    n_ffmc_gt91 = "Days above FFMC 91")
+bc_fig_contr <- data.frame(k = c("version", "input", "migration"), lab = c("Version", "Input", "Net"),
+                           col = c("#E69F00", "#0072B2", "#000000"), pch = c(21, 24, 22),
+                           off = c(0.24, 0, -0.24))
+op <- par(mfrow = c(1, 3), oma = c(3.2, 7.2, 0, 0), mar = c(2.4, 0.8, 2, 0.8),
+          mgp = c(2, 0.5, 0), tcl = -0.25, cex = 0.7)
+for (m in names(bc_fig_metrics)) {
+  d <- bc_fs[bc_fs$metric == m, ]
+  xr <- range(c(d$lower, d$upper, 0))
+  plot(NA, xlim = xr, ylim = c(0.5, length(bc_fig_groups) + 0.5), yaxt = "n", xlab = "", ylab = "",
+       main = bc_fig_metrics[[m]], cex.main = 1, font.main = 1)
+  abline(v = 0, col = "grey60", lty = 2)
+  abline(h = length(bc_fig_groups) - 0.5, col = "grey80")
+  for (i in seq_len(nrow(bc_fig_contr))) {
+    cc <- bc_fig_contr[i, ]
+    r <- d[d$series_or_contrast == cc$k, ]
+    y <- length(bc_fig_groups) + 1 - match(r$group, bc_fig_groups) + cc$off
+    segments(r$lower, y, r$upper, y, col = cc$col, lwd = 1.2)
+    points(r$median, y, pch = cc$pch, col = cc$col, bg = ifelse(r$q < 0.05, cc$col, "white"), cex = 1.05)
+  }
+  if (m == names(bc_fig_metrics)[1])
+    axis(2, at = length(bc_fig_groups):1, labels = bc_fig_groups, las = 1, tick = FALSE, outer = TRUE,
+         line = -0.6, cex.axis = 0.95)
+}
+mtext("Change in days per season", side = 1, outer = TRUE, line = 0.6, cex = 0.75)
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", legend = bc_fig_contr$lab, col = bc_fig_contr$col, pt.bg = bc_fig_contr$col,
+       pch = bc_fig_contr$pch, lwd = 1.2, horiz = TRUE, bty = "n", cex = 0.8, inset = 0.005,
+       text.width = 0.09, x.intersp = 0.6)
+par(op)
+```
 
 ```{r}
 #| label: level-shifts
@@ -2921,8 +3938,6 @@ write.csv(shift, file.path(outputs, "level-shifts.csv"), row.names = FALSE)
 # sign the numbers do not show.
 up_down <- function(x, up = "raised", down = "lowered") if (x >= 0) up else down
 ```
-
-Across the kept station-seasons, the version change at fixed 13:00 input moved the count of days above a Fine Fuel Moisture Code of 91 by `r sprintf("%+.1f", shift$version[1])` days per season. The input resolution change moved it by `r sprintf("%+.1f", shift$input[1])`. On the count above a Fire Weather Index of 19, the two changes moved it by `r sprintf("%+.1f", shift$version[2])` and `r sprintf("%+.1f", shift$input[2])` days. The version change `r up_down(shift$version[4])` the mean Duff Moisture Code by `r sprintf("%.1f", abs(shift$version[4]))` units and `r up_down(shift$version[5])` the peak Drought Code by `r sprintf("%.1f", abs(shift$version[5]))` units. The hourly input then moved them by `r sprintf("%+.1f", shift$input[4])` and `r sprintf("%+.1f", shift$input[5])` units. The mean Initial Spread Index moved by `r sprintf("%+.2f", shift$version[3])` under the version change and by `r sprintf("%+.2f", shift$input[3])` under the input change. Over both changes, the migration's net change was `r sprintf("%+.1f", shift$migration[1])` days at the first threshold and `r sprintf("%+.1f", shift$migration[2])` at the second. The migration left the Duff Moisture Code `r sprintf("%.1f", abs(shift$migration_pct[4]))` per cent `r up_down(shift$migration[4], "higher", "lower")` and the Drought Code `r sprintf("%.1f", abs(shift$migration_pct[5]))` per cent `r up_down(shift$migration[5], "higher", "lower")` than under FWI1987.
 
 ## Mechanism
 
@@ -3002,7 +4017,7 @@ cap_s3 <- ct[grepl("S3", ct$Series), ]
 clock <- function(h) sprintf("%02d:%02d", floor(h), round((h - floor(h)) * 60))
 ```
 
-At Penticton RS over ten days in August 2003, the hourly Fine Fuel Moisture Code under S2 differed in shape from the code under S3 (@fig-mechanism). S2 was reconstructed from the 13:00 observation and S3 ran on the observed hourly weather. The reconstructed code moved `r sprintf("%.1f", range_s2)` units between its daily minimum and maximum against `r sprintf("%.1f", range_s3)` for the observed series. The two ran `r sprintf("%.1f", abs(day_gap))` units apart in mid-afternoon and `r sprintf("%.1f", abs(night_gap))` units apart before dawn, so the reconstruction estimated the nights wetter than observed. Over kept station-seasons, the mean burning window was `r sprintf("%.1f", cap_s2[["Mean burning window (h)"]])` hours under S2 and `r sprintf("%.1f", cap_s3[["Mean burning window (h)"]])` hours under S3, with standard deviations of `r sprintf("%.1f", cap_s2[["SD burning window (h)"]])` and `r sprintf("%.1f", cap_s3[["SD burning window (h)"]])` hours. Days per season with a window of at least six hours numbered `r sprintf("%.1f", cap_s2[["Days per season with window >= 6 h"]])` under S2 and `r sprintf("%.1f", cap_s3[["Days per season with window >= 6 h"]])` under S3, with standard deviations of `r sprintf("%.1f", cap_s2[["SD days with window >= 6 h"]])` and `r sprintf("%.1f", cap_s3[["SD days with window >= 6 h"]])` days.
+At Penticton RS in Kamloops Fire Centre, over ten days in August 2003, the hourly Fine Fuel Moisture Code differed in shape between the two FWI2025 series (@fig-mechanism). One was reconstructed from the 13:00 observation and the other ran on the observed hourly weather. The reconstructed code moved `r sprintf("%.1f", range_s2)` units between its daily minimum and maximum against `r sprintf("%.1f", range_s3)` for the observed series. The two ran `r sprintf("%.1f", abs(day_gap))` units apart in mid-afternoon and `r sprintf("%.1f", abs(night_gap))` units apart before dawn, so the reconstruction estimated the nights wetter than observed. Across the kept seasons of the `r bc_win_n` stations, the mean burning window was `r bc_win("s2", "mean_duration")` hours on the 13:00 observation (*SD* = `r bc_win("s2", "mean_duration", sd)`) and `r bc_win("s3", "mean_duration")` hours on hourly weather (*SD* = `r bc_win("s3", "mean_duration", sd)`). Days per season with a window of at least six hours numbered `r bc_win("s2", "n_duration_ge6")` on the 13:00 observation (*SD* = `r bc_win("s2", "n_duration_ge6", sd)`) and `r bc_win("s3", "n_duration_ge6")` on hourly weather (*SD* = `r bc_win("s3", "n_duration_ge6", sd)`).
 
 ## Trends
 
@@ -3059,58 +4074,72 @@ write.csv(trends, file.path(outputs, "trend-estimates.csv"), row.names = FALSE)
 
 ```{r}
 #| label: tbl-trends
-#| tbl-cap: "Theil-Sen slopes per season for each seasonal metric under each series, pooled across stations as the median station slope, with the range across stations. Significance was tested by Mann-Kendall with the Hamed and Rao variance correction. The count was of stations at which the false discovery rate adjusted p value fell below 0.05 within that station's twelve-metric family. The minimum detectable trend was the slope this record could resolve at 90 per cent power."
-tr <- do.call(rbind, lapply(split(trends, list(trends$series, trends$metric),
-                                  drop = TRUE), function(d) {
-  data.frame(
-    Series = unname(SERIES[d$series[1]]),
-    Metric = METRICS$label[match(d$metric[1], METRICS$col)],
-    Stations = nrow(d),
-    `Median slope` = round(median(d$slope, na.rm = TRUE), 3),
-    # Rounded first and added to zero, so that a small negative slope prints as
-    # 0.00 and not as -0.00.
-    `Slope range` = sprintf("%.2f to %.2f", round(min(d$slope, na.rm = TRUE), 2) + 0,
-                            round(max(d$slope, na.rm = TRUE), 2) + 0),
-    `Stations q < 0.05` = sum(d$q < 0.05, na.rm = TRUE),
-    `Min detectable` = round(median(d$mdt, na.rm = TRUE), 3),
-    check.names = FALSE)
-}))
-tr <- tr[order(match(tr$Metric, METRICS$label), tr$Series), ]
-rownames(tr) <- NULL
-fmt_tbl(tr, size = 8, numeric = "center")
+#| tbl-cap: !expr bc_tt_cap
+# Province trends by metric and series: the median station slope with its joint
+# bootstrap interval and false discovery rate stars, and the share of stations
+# with a positive slope.
+bc_tt_out <- data.frame(Metric = sub("^Days (\\w+) > (\\d+)$", "Days above \\1 \\2", METRICS$label),
+                        Unit = ifelse(METRICS$scheme == "level", "Index", "Days"))
+for (s in c("s1", "s2", "s3")) {
+  d <- bc_tt[bc_tt$series_or_contrast == s, ]
+  d <- d[match(METRICS$col, d$metric), ]
+  if (any(is.na(d$median))) stop("a province trend is missing for ", s)
+  # Rounded and added to zero first, so a small negative value prints as 0.00.
+  bc_tt_out[[paste0(s, "_slope")]] <- gsub("-", "−", sprintf("%.2f [%.2f, %.2f]%s",
+    round(d$median, 2) + 0, round(d$lower, 2) + 0, round(d$upper, 2) + 0, bc_star(d$q)))
+  bc_tt_out[[paste0(s, "_pos")]] <- sprintf("%.0f", 100 * d$share_positive)
+}
+# Readable column names for the copy the README carries.
+bc_tt_export <- bc_tt_out
+names(bc_tt_export)[-(1:2)] <- paste(rep(SERIES_PROSE, each = 2), c("slope [95% CI]", "positive (%)"), sep = ", ")
+ft <- fmt_tbl(bc_tt_out, right = names(bc_tt_out)[-(1:2)], numeric = "center")
+ft <- flextable::set_header_labels(ft, values = setNames(as.list(rep(c("Slope [95% CI]", "Positive (%)"), 3)),
+                                                       names(bc_tt_out)[-(1:2)]))
+ft <- flextable::add_header_row(ft, values = c("", unname(SERIES_PROSE)), colwidths = c(2, 2, 2, 2))
+ft <- flextable::fontsize(ft, size = 9, part = "header")
+flextable::align(ft, align = "center", part = "header")
 ```
 
 ```{r}
 #| label: fig-trends
 #| fig-width: 6.5
-#| fig-height: 9.2
+#| fig-height: 4.2
 #| fig-dpi: 300
-#| fig-cap: "Seasonal metrics by season under the three series, pooled across stations as the station mean. The set of stations reporting changed between seasons, so the points did not follow a fixed set of stations. Each line was drawn through the median point of the station means, with the slope the trend table reported, the median of the per-station Theil-Sen slopes for that series. The second question concerned the extreme-day counts, under the prediction that the absolute counts separated between series and the relative counts did not. FWI was the Fire Weather Index, BUI the Buildup Index and ISI the Initial Spread Index. DMC was the Duff Moisture Code, DC the Drought Code and FFMC the Fine Fuel Moisture Code."
-show <- METRICS$col
-# Generous bottom margin and tightened axis title placement: at four rows on one
-# page the default margin clips the x axis label against the panel below.
-op <- par(mfrow = c(4, 3), mar = c(3.8, 4, 1.4, 1), mgp = c(2.4, 0.7, 0),
-          cex = 0.62)
-for (m in show) {
-  ylab <- METRICS$label[match(m, METRICS$col)]
-  rng <- range(metrics[[m]], na.rm = TRUE)
-  plot(NA, xlim = range(metrics$year), ylim = rng, xlab = "Season", ylab = ylab,
-       main = "")
-  for (s in names(SERIES)) {
-    d <- metrics[metrics$series == s, ]
-    a <- aggregate(d[[m]], list(year = d$year), mean, na.rm = TRUE)
-    points(a$year, a$x, col = cols[s], pch = 16, cex = 0.6)
-    # The line carries the reported estimate, the median of the per-station
-    # Theil-Sen slopes in the trend table, through the median point of the
-    # station means. A line fitted to the station means would be the basin
-    # average the trend chunk avoids, which drops when a cooler station joins.
-    sl <- median(trends$slope[trends$series == s & trends$metric == m], na.rm = TRUE)
-    abline(a = median(a$x) - sl * median(a$year), b = sl, col = cols[s], lwd = 1.6)
+#| fig-cap: !expr sprintf("Trends by fire centre, %d to %d. FWI, Fire Weather Index; slope, median station Theil-Sen slope; bars, 95%% confidence intervals; open symbols, *q* ≥ 0.05.", min(bc_kept$year), max(bc_kept$year))
+# Trends of mean FWI and days above FWI 19 by fire centre under the three series.
+# Filled symbols passed the false discovery rate correction within their family.
+bc_ct <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
+bc_ct <- bc_ct[bc_ct$kind == "trend" & bc_ct$metric %in% c("mean_fwi", "n_fwi_gt19"), ]
+bc_ct_groups <- c("British Columbia", sort(setdiff(unique(bc_ct$group), "British Columbia")))
+bc_ct_panels <- c(mean_fwi = "Mean FWI, index a season", n_fwi_gt19 = "Days above FWI 19, days a season")
+bc_ct_series <- data.frame(k = c("s1", "s2", "s3"), lab = unname(SERIES_PROSE[c("s1", "s2", "s3")]),
+                           col = c("#009E73", "#CC79A7", "#56B4E9"), pch = c(21, 23, 25),
+                           off = c(0.24, 0, -0.24))
+op <- par(mfrow = c(1, 2), oma = c(4.2, 7.2, 0, 0), mar = c(2.4, 0.8, 2, 0.8),
+          mgp = c(2, 0.5, 0), tcl = -0.25, cex = 0.7)
+for (m in names(bc_ct_panels)) {
+  d <- bc_ct[bc_ct$metric == m, ]
+  plot(NA, xlim = range(c(d$lower, d$upper, 0)), ylim = c(0.5, length(bc_ct_groups) + 0.5), yaxt = "n",
+       xlab = "", ylab = "", main = bc_ct_panels[[m]], cex.main = 1, font.main = 1)
+  abline(v = 0, col = "grey60", lty = 2)
+  abline(h = length(bc_ct_groups) - 0.5, col = "grey80")
+  for (i in seq_len(nrow(bc_ct_series))) {
+    cc <- bc_ct_series[i, ]
+    r <- d[d$series_or_contrast == cc$k, ]
+    y <- length(bc_ct_groups) + 1 - match(r$group, bc_ct_groups) + cc$off
+    segments(r$lower, y, r$upper, y, col = cc$col, lwd = 1.2)
+    points(r$median, y, pch = cc$pch, col = cc$col, bg = ifelse(r$q < 0.05, cc$col, "white"), cex = 1.05)
   }
-  if (m == show[1])
-    legend("topleft", legend = unname(SERIES), col = cols, lwd = 1.6, bty = "n",
-           cex = 0.7)
+  if (m == names(bc_ct_panels)[1])
+    axis(2, at = length(bc_ct_groups):1, labels = bc_ct_groups, las = 1, tick = FALSE, outer = TRUE,
+         line = -0.6, cex.axis = 0.95)
 }
+mtext("Median station Theil-Sen slope", side = 1, outer = TRUE, line = 0.6, cex = 0.75)
+par(fig = c(0, 1, 0, 1), oma = c(0, 0, 0, 0), mar = c(0, 0, 0, 0), new = TRUE)
+plot.new()
+legend("bottom", legend = bc_ct_series$lab, col = bc_ct_series$col, pt.bg = bc_ct_series$col,
+       pch = bc_ct_series$pch, lwd = 1.2, ncol = 3, bty = "n", cex = 0.72, inset = 0.005,
+       text.width = 0.26, x.intersp = 0.6)
 par(op)
 ```
 
@@ -3238,7 +4267,9 @@ nb_n05 <- tapply(neighbour$p < 0.05, neighbour$series, sum)
 nb_word <- function(n) c("none", "one", "two", "three")[n + 1]
 ```
 
-Across the study window, trends were tested at the `r length(unique(trends$station))` stations with at least 15 kept seasons. Of the `r tr_n` station, series and metric combinations, `r tr_up` had a positive Theil-Sen slope (@tbl-trends, @fig-trends). `r neg_sentence` The Mann-Kendall test was run with the Hamed and Rao variance correction and the false discovery rate correction within each station's twelve-metric family. After both corrections, `r tr_sig` combinations had a q value below 0.05, `r if (tr_sig_up == tr_sig) "all" else tr_sig_up` of them positive. Of those, `r sig_station[[1]]` were at `r top_phrase`, and `r sig_station[[2]]` at `r station_prose(names(sig_station)[2])`. None was at `r none_stations`, where the smallest q values were `r none_q`. Of the `r tr_sig`, `r tr_sig - n_sig_inc0` had a bootstrap interval that excluded zero and `r n_sig_inc0` had one that included it. Of the other `r tr_n - tr_sig` combinations, `r n_nonsig_excl0` had an interval that excluded zero. The ratio of the nominal to the effective sample size had a median of `r sprintf("%.2f", infl)` and ranged from `r sprintf("%.2f", min(trends$n_over_nstar, na.rm = TRUE))` to `r sprintf("%.2f", max(trends$n_over_nstar, na.rm = TRUE))`. The correction lowered the variance in `r n_var_down` tests and raised it in `r n_var_up`. On the uncorrected variance, `r would_pass` combinations would have passed the same threshold, `r unc_where`. `r only_corr_sentence` The extreme-day counts shared the unit days per season, so their slopes could be ranked. The steepest rise was `r name_case(hi)`. Its slope was `r slope_case(hi)`. The `r if (lo$slope < 0) "steepest fall" else "shallowest rise"` was `r name_case(lo)`. Its slope was `r slope_case(lo)`. Across the three series, the median slope of the mean Fire Weather Index was `r sprintf("%.2f", fwi_slope_station[[top]])` units per season at `r station_prose(top)` and `r sprintf("%.2f", fwi_slope_station[[nb_main$station]])` at `r station_prose(nb_main$station)`. The mean Fire Weather Index at `r station_prose(top)` was also compared with each other station's on the seasons they shared. Against `r station_prose(nb_main$station)`, the station sharing most seasons with it, the difference rose `r sprintf("%.2f", nb_main$slope)` units per season under S1, Kendall tau `r sprintf("%.2f", nb_main$tau)`, p = `r sprintf("%.3f", nb_main$p)`. No p value for these differences was corrected for multiple testing. Across the three series and three neighbours, the slopes of the differences were `r if (nb_all_up) "all positive" else "not all positive"` and the p values ranged from `r sprintf("%.3f", min(neighbour$p))` to `r sprintf("%.3f", max(neighbour$p))`. The p value was below 0.05 against `r nb_word(nb_n05[["s1"]])` of the three neighbours under S1, `r nb_word(nb_n05[["s2"]])` under S2 and `r nb_word(nb_n05[["s3"]])` under S3.
+From 1991 to 2025, mean seasonal FWI rose at `r bc_fwi_share` of the `r bc_stations_n` stations under each of the three series. Under `r SERIES_PROSE[["s1"]]`, the median station slope was `r bc_n(bc_fwi_tr$s1$median)` a season, with an interquartile range (IQR) of `r bc_fwi_iqr$s1` (`r bc_ci(bc_fwi_tr$s1)`, `r bc_p(bc_fwi_tr$s1$p_two_sided)`). It was `r bc_n(bc_fwi_tr$s2$median)` under `r SERIES_PROSE[["s2"]]` (IQR = `r bc_fwi_iqr$s2`, `r bc_ci(bc_fwi_tr$s2)`, `r bc_p(bc_fwi_tr$s2$p_two_sided)`). Under `r SERIES_PROSE[["s3"]]` it was `r bc_n(bc_fwi_tr$s3$median)` (IQR = `r bc_fwi_iqr$s3`, `r bc_ci(bc_fwi_tr$s3)`, `r bc_p(bc_fwi_tr$s3$p_two_sided)`). After the false discovery rate correction within the twelve metrics, `r bc_word(bc_tr_pass[["s1"]])` province medians passed under `r SERIES_PROSE[["s1"]]` (@tbl-trends). `r tools::toTitleCase(bc_word(bc_tr_pass[["s2"]]))` passed under `r SERIES_PROSE[["s2"]]`, and `r bc_word(bc_tr_pass[["s3"]])` under `r SERIES_PROSE[["s3"]]`. Days above FWI 30, days above the 95th percentile of the Initial Spread Index and the peak Drought Code passed under none. At the stations, `r n_fmt(nrow(bc_te_sig))` of `r n_fmt(nrow(bc_te))` trends passed the same correction, and `r n_fmt(bc_te_sig_up)` of them were positive.
+
+The rise differed little among the six fire centres (@fig-trends). Under `r SERIES_PROSE[["s1"]]`, mean seasonal FWI rose fastest in `r bc_c_fwi_hi$group`, `r bc_n(bc_c_fwi_hi$median)` a season (`r bc_ci(bc_c_fwi_hi)`). It rose slowest in `r bc_c_fwi_lo$group`, `r bc_n(bc_c_fwi_lo$median)` (`r bc_ci(bc_c_fwi_lo)`). Days above FWI 19 rose fastest in `r bc_c_19_hi$group`, `r bc_n(bc_c_19_hi$median)` day a season (`r bc_ci(bc_c_19_hi)`), and slowest in `r bc_c_19_lo$group`, `r bc_n(bc_c_19_lo$median)` days (`r bc_ci(bc_c_19_lo)`). In every centre and series, `r bc_pct(bc_c_share[1])` to `r bc_pct(bc_c_share[2])` of stations had a positive slope of mean seasonal FWI. No fire centre median passed the false discovery rate correction, the smallest *q* being `r formatC(bc_c_tr_min$q, format = "f", digits = 3)` in `r bc_c_tr_min$group` under `r SERIES_PROSE[[bc_c_tr_min$series_or_contrast]]`.
 
 ## Version Dependence
 
@@ -3281,65 +4312,32 @@ write.csv(sdiff, file.path(outputs, "slope-differences.csv"), row.names = FALSE)
 
 ```{r}
 #| label: tbl-slopediff
-#| tbl-cap: "Difference in Theil-Sen slope between series, by metric and contrast, pooled across stations as the median. Intervals were paired moving-block bootstrap percentile intervals over 4,000 resamples of blocks of consecutive seasons. The resampling preserved both the dependence between series that shared a weather record and the serial correlation within each. Stations excluding zero counted the stations whose own interval did not contain zero. The last column applied the Benjamini and Hochberg correction within each station's twelve-metric family for that contrast."
-sd_tab <- do.call(rbind, lapply(
-  split(sdiff, list(sdiff$contrast, sdiff$metric), drop = TRUE), function(d) {
-    data.frame(
-      Contrast = d$contrast[1],
-      Scheme = d$scheme[1],
-      Metric = METRICS$label[match(d$metric[1], METRICS$col)],
-      Stations = nrow(d),
-      `Median difference` = round(median(d$difference, na.rm = TRUE), 3),
-      `Stations excluding zero` = sum(d$lower > 0 | d$upper < 0, na.rm = TRUE),
-      `Stations q < 0.05` = sum(d$q < 0.05, na.rm = TRUE),
-      check.names = FALSE)
-  }))
-sd_tab <- sd_tab[order(match(sd_tab$Contrast, vapply(CONTRASTS, `[`, "", 3)),
-                       match(sd_tab$Metric, METRICS$label)), ]
-rownames(sd_tab) <- NULL
-fmt_tbl(sd_tab, size = 8)
-```
-
-```{r}
-#| label: fig-slopediff
-#| fig-width: 6.5
-#| fig-height: 5.4
-#| fig-dpi: 300
-#| fig-cap: "Difference in Theil-Sen slope between series for the six extreme-day counts, which were all measured in days per season and shared one axis. Points were station estimates, and bars were paired moving-block bootstrap 95 per cent intervals over 4,000 resamples of blocks of consecutive seasons. Red marked the three absolute thresholds and blue the three thresholds internal to each series. The prediction under test was that the red points separated from zero and the blue ones did not. FFMC was the Fine Fuel Moisture Code, FWI the Fire Weather Index and ISI the Initial Spread Index."
-# Only the metrics measured in days per season are drawn, so one x axis means the
-# same thing everywhere on the figure. A common range across the three panels
-# keeps the contrasts comparable, and the labels are drawn once on the left.
-DAY_METRICS <- METRICS$col[METRICS$scheme %in% c("absolute", "relative")]
-sd_plot <- sdiff[sdiff$metric %in% DAY_METRICS, ]
-sd_plot$mi <- match(sd_plot$metric, METRICS$col)
-xr <- range(c(sd_plot$lower, sd_plot$upper, 0), na.rm = TRUE)
-
-# The left outer margin is sized from the longest row label, so that a longer
-# metric name cannot clip the labels as a fixed width did on 2026-10-26.
-lab_w <- max(nchar(paste0(METRICS$label[sd_plot$mi], ", ", station_prose(sd_plot$station))))
-op <- par(mfrow = c(1, 3), oma = c(1.6, 0.31 * lab_w, 0, 0), mgp = c(2.2, 0.6, 0), cex = 0.62)
-for (k in seq_along(CONTRASTS)) {
-  cn <- CONTRASTS[[k]]
-  d <- sd_plot[sd_plot$contrast == cn[3], ]
-  par(mar = c(2.6, 0.6, 3.4, 0.6))
-  if (!nrow(d)) { plot.new(); next }
-  d <- d[order(d$mi, d$station), ]
-  y <- seq_len(nrow(d))
-  plot(NA, xlim = xr, ylim = c(0.5, max(y) + 0.5), yaxt = "n",
-       xlab = "", ylab = "",
-       main = paste(strwrap(cn[3], 24), collapse = "\n"), cex.main = 0.95)
-  abline(v = 0, col = "grey50", lty = 2)
-  segments(d$lower, y, d$upper, y, col = "grey35")
-  points(d$difference, y, pch = 16, cex = 0.8,
-         col = ifelse(d$scheme == "absolute", "#943126", "#1B4F72"))
-  if (k == 1)
-    axis(2, at = y, labels = paste0(METRICS$label[d$mi], ", ", station_prose(d$station)),
-         las = 1, cex.axis = 0.7, tick = FALSE, line = -0.3, outer = TRUE)
+#| tbl-cap: !expr sprintf(paste("Province slope differences between series, %d to %d. Difference, median station difference in", "Theil-Sen slope a season; 95%% CI, joint moving-block bootstrap 95%% confidence interval; *q*, false", "discovery rate within the twelve metrics of each contrast; version, FWI1987 to FWI2025 on the 13:00", "observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00", "observation to FWI2025 on hourly weather; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture", "Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index."), min(bc_kept$year), max(bc_kept$year))
+# Province slope differences by metric and contrast: the median station difference
+# with its joint bootstrap interval, and the false discovery rate q.
+bc_sd <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
+bc_sd <- bc_sd[bc_sd$group == "British Columbia" & bc_sd$kind == "sdiff", ]
+bc_sd_out <- data.frame(Metric = sub("^Days (\\w+) > (\\d+)$", "Days above \\1 \\2", METRICS$label),
+                        Unit = ifelse(METRICS$scheme == "level", "Index", "Days"))
+for (k in c("version", "input", "migration")) {
+  d <- bc_sd[bc_sd$series_or_contrast == k, ]
+  d <- d[match(METRICS$col, d$metric), ]
+  if (any(is.na(d$median))) stop("a province slope difference is missing for ", k)
+  bc_sd_out[[paste0(k, "_d")]] <- gsub("-", "−", sprintf("%.2f [%.2f, %.2f]",
+    round(d$median, 2) + 0, round(d$lower, 2) + 0, round(d$upper, 2) + 0))
+  bc_sd_out[[paste0(k, "_q")]] <- ifelse(d$q < 0.1, sprintf("%.3f", d$q), sprintf("%.2f", d$q))
 }
-# One axis title under all three panels, because the panels share the axis and
-# three titles side by side ran into one another.
-mtext("Slope difference, days per season", side = 1, outer = TRUE, line = 0.3, cex = 0.8)
-par(op)
+# Readable column names for the copy the README carries.
+bc_sd_export <- bc_sd_out
+names(bc_sd_export)[-(1:2)] <- paste(rep(c("Version", "Input", "Net"), each = 2), c("difference [95% CI]", "q"), sep = ", ")
+ft <- fmt_tbl(bc_sd_out, right = names(bc_sd_out)[-(1:2)], numeric = "center")
+ft <- flextable::set_header_labels(ft, values = setNames(as.list(rep(c("Difference [95% CI]", "q"), 3)),
+                                                       names(bc_sd_out)[-(1:2)]))
+ft <- flextable::add_header_row(ft, values = c("", "Version", "Input", "Net"), colwidths = c(2, 2, 2, 2))
+ft <- flextable::compose(ft, i = 2, j = c(4, 6, 8), part = "header",
+                         value = flextable::as_paragraph(flextable::as_i("q")))
+ft <- flextable::fontsize(ft, size = 9, part = "header")
+flextable::align(ft, align = "center", part = "header")
 ```
 
 ```{r}
@@ -3411,7 +4409,7 @@ verdict <- if (!is.finite(abs_rate) || !is.finite(rel_rate)) {
 }
 ```
 
-Across the study window, the migration contrast, S1 against S3, gave `r verdict`. `r if (mig_excl == 0) "None" else mig_excl` of the migration's `r nrow(mig_cnt)` station slope differences in the six extreme-day counts excluded zero (@tbl-slopediff, @fig-slopediff). Under absolute thresholds, the slope under S3 was below that under S1 in `r mig_below[["absolute"]]` of the `r mig_n[["absolute"]]`, `r mig_dir`, against `r mig_below[["relative"]]` of `r mig_n[["relative"]]` under percentile thresholds. Across all `r nrow(sdiff)` station, metric and contrast combinations, `r if (n_any_sig == 0) "none" else n_any_sig` gave a slope difference with a corrected p value below 0.05. The smallest uncorrected p value was `r sprintf("%.3f", min(sdiff$p_two_sided, na.rm = TRUE))`. The largest difference among the day-count metrics was `r big_case`. At that station, the slope under `r big_b` was `r sprintf("%.2f", abs(big$difference))` days per season `r if (big$difference < 0) "below" else "above"` that under `r big_a`, 95 per cent interval `r sprintf("%+.2f", big$lower)` to `r sprintf("%+.2f", big$upper)`, q = `r sprintf("%.3f", big$q)`. The bootstrap intervals on the slope differences were summarised by their median half width across the three contrasts. That half width was `r sprintf("%.3f", res_abs)` days per season for the absolute-threshold metrics and `r sprintf("%.3f", res_rel)` for the relative ones. Over the `r yr_last - yr_first` years from `r yr_first` to `r yr_last`, those half widths were `r sprintf("%.1f", res_abs * (yr_last - yr_first))` and `r sprintf("%.1f", res_rel * (yr_last - yr_first))` days respectively. The migration contrast was then split into its two halves. `r halves_sentence` The median differences were `r sprintf("%.3f", sc["version, absolute", "med"])` and `r sprintf("%.3f", sc["input, absolute", "med"])` days per season respectively against `r sprintf("%.3f", sc["migration, absolute", "med"])` for the two together.
+Neither the version nor the hourly input changed any trend once the false discovery rate correction was applied (@tbl-slopediff). At the stations, none of the `r n_fmt(nrow(bc_sdf))` slope differences passed. Across the province, the version moved no median slope (smallest `r bc_qtxt(bc_sd_version_min)`). Hourly weather gave a flatter Duff Moisture Code trend, `r bc_n(bc_dmc_s3$median)` a season against `r bc_n(bc_dmc_s2$median)` on the 13:00 observation. The median station difference was `r bc_n(bc_dmc_in$median)` (IQR = `r bc_dmc_in_iqr`, `r bc_ci(bc_dmc_in)`, `r bc_p(bc_dmc_in$p_two_sided)`), which did not pass the correction (`r bc_qtxt(bc_dmc_in$q)`). From `r SERIES_PROSE[["s1"]]` to `r SERIES_PROSE[["s3"]]`, the slope of days above FWI 19 changed by `r bc_n(bc_19_net_sd$median)` days a season. Its spread and test were IQR = `r bc_19_net_sd_iqr`, `r bc_ci(bc_19_net_sd)`, `r bc_p(bc_19_net_sd$p_two_sided)` and `r bc_qtxt(bc_19_net_sd$q)`. No fire centre slope difference passed, the smallest *q* being `r formatC(bc_c_sd_min$q, format = "f", digits = 2)` in `r bc_c_sd_min$group`.
 
 ## Ignition Skill
 
@@ -3536,9 +4534,9 @@ size_rise_sentence <- if (size_rises)
   "The coefficient did not rise with each increase in the minimum size under every series."
 ```
 
-Over the summer window, the danger term in the negative binomial ignition models was the coefficient on the daily basin Fire Weather Index. The coefficient was positive with a p value below 0.05 for `r sum(ign_res$p < 0.05, na.rm = TRUE)` of the `r nrow(ign_res)` response and series combinations (@tbl-ignition). The person-caused response was significant under every series. The lightning coefficient was `r sprintf("%.3f", cf_light[["s1"]])` under S1, `r sprintf("%.3f", cf_light[["s2"]])` under S2 and `r sprintf("%.3f", cf_light[["s3"]])` under S3, with p = `r sprintf("%.3f", p_light[["s1"]])`, `r sprintf("%.3f", p_light[["s2"]])` and `r sprintf("%.3f", p_light[["s3"]])`. The three 95 per cent intervals of the lightning coefficient `r light_overlap`. Under S3, ten units of Fire Weather Index multiplied the expected daily person-caused count by `r sprintf("%.2f", rr_person)`, 95 per cent interval `r rr_ci("n_person_all", "s3")`. The same ten units multiplied the expected daily lightning count by `r sprintf("%.2f", rr_light)`, interval `r rr_ci("n_lightning_all", "s3")`. Under S1, the fitted dispersion parameter was `r sprintf("%.2f", ign_res$theta[ign_res$response == "n_lightning_all"][1])` for the lightning series against `r sprintf("%.2f", ign_res$theta[ign_res$response == "n_person_all"][1])` for the person-caused one, a smaller value meaning more clustered counts. The all-cause coefficient was also estimated for fires of at least one hectare and of at least four hectares. `r size_sig_sentence` `r size_rise_sentence`
+From 1998 to 2025, the danger coefficient was positive in all `r nrow(bc_im)` combinations of fire centre, response and series, each with *p* < 0.001. Under FWI2025 on hourly weather, ten units of Fire Weather Index multiplied the expected daily lightning count by `r bc_rr("n_lightning_all", min)` to `r bc_rr("n_lightning_all", max)`. For all causes, the same ten units multiplied it by `r bc_rr("n_total_all", min)` to `r bc_rr("n_total_all", max)`.
 
-The third question was whether the Fire Weather Index of any series predicted daily ignitions better. On held-out seasons, the three series differed by `r sprintf("%.4f", skill_gap)` in mean log likelihood per day for lightning ignitions. `r toupper(best$series[1])` was first at `r sprintf("%.4f", best$loso_loglik[1])` and `r toupper(best$series[nrow(best)])` last at `r sprintf("%.4f", best$loso_loglik[nrow(best)])`. Over the `r format(best$n_days[1], big.mark = ",")` days in the window, the lightning gap totalled about `r sprintf("%.1f", skill_gap * best$n_days[1])` log likelihood units. For all causes, the gap was `r sprintf("%.4f", skill_gap_all)` per day and about `r sprintf("%.1f", skill_gap_all * best_all$n_days[1])` units in total, `r order_phrase`.
+On held-out seasons, FWI1987 on the 13:00 observation gave the highest mean log likelihood per day in all `r length(bc_sk_g)` comparisons of fire centre and response. The gap between the best and worst series ranged from `r sprintf("%.4f", min(bc_sk_gap))` per day for `r bc_sk_txt(bc_sk_lo)` to `r sprintf("%.4f", max(bc_sk_gap))` per day for `r bc_sk_txt(bc_sk_hi)`.
 
 ```{r}
 #| label: stationarity
@@ -3568,8 +4566,6 @@ write.csv(stationarity, file.path(outputs, "stationarity-tests.csv"),
           row.names = FALSE)
 n_stat_sig <- sum(stationarity$p < 0.05, na.rm = TRUE)
 ```
-
-Across the record, an interaction between the danger term and season number tested whether the danger to ignition relationship changed linearly with time. The interaction was fitted for the lightning and all-cause responses under each series. `r if (n_stat_sig == 0) "None" else n_stat_sig` of the `r nrow(stationarity)` interaction terms had a p value below 0.05, and the p values ranged from `r sprintf("%.3f", min(stationarity$p))` to `r sprintf("%.3f", max(stationarity$p))`.
 
 # Discussion {#sec-discussion}
 
@@ -3631,6 +4627,21 @@ residual <- function(i) {
   abs(shift$migration[i]) / max(abs(shift$version[i]), abs(shift$input[i]))
 }
 ffmc_res <- residual(1); fwi_res <- residual(2)
+# The Version and Input paragraph says the two changes moved both counts in
+# opposite directions and nearly cancelled on the Fire Weather Index count, so
+# the render stops if the numbers no longer show that.
+stopifnot(!same_sign(1), !same_sign(2), fwi_res < 0.1)
+# The next paragraph says the new equations lowered the Fine Fuel Moisture Code
+# count against the study's expectation, so the render stops if it rose.
+stopifnot(shift$version[1] < 0)
+# Levels of the slow codes and the spread index by series, for the third
+# Version and Input paragraph, with a stop if a direction it states no longer holds.
+lv_of <- function(col) sapply(c(s1 = "s1", s2 = "s2", s3 = "s3"),
+                              function(x) mean(metrics[[col]][metrics$series == x], na.rm = TRUE))
+lv_dmc <- lv_of("mean_dmc"); lv_dc <- lv_of("peak_dc"); lv_isi <- lv_of("mean_isi")
+stopifnot(lv_dmc[["s2"]] > lv_dmc[["s1"]], lv_dc[["s2"]] > lv_dc[["s1"]],
+          lv_dmc[["s3"]] < lv_dmc[["s1"]], abs(lv_dc[["s3"]] - lv_dc[["s2"]]) < 5,
+          lv_isi[["s2"]] > lv_isi[["s1"]])
 bigger <- function(i) if (abs(shift$version[i]) > abs(shift$input[i]))
   "the version change" else "the input resolution change"
 # The slope a line would read from a step of the migration's size placed at
@@ -3655,11 +4666,11 @@ The Mann-Kendall test asked whether a series rose, and the block bootstrap asked
 
 ## Version and Input
 
-The two changes were large and had opposite signs, so a straight comparison of FWI1987 against FWI2025 would have been uninterpretable. On the count of days above a Fine Fuel Moisture Code of 91, the two `r ffmc_word` and `r bigger(1)` was the larger. On the count above a Fire Weather Index of 19, the two `r fwi_word` almost exactly, and the migration's net change was `r sprintf("%.0f", 100 * fwi_res)` per cent of the larger component. That near cancellation was a coincidence of two large effects at one place. It was not to be expected at a site with a different diurnal range, the difference in temperature and humidity between night and day. Before the revision, @hanes2021classes [p. 2] had written that "while modifications to the FWI System are being planned to reproduce the general existing range in observed outputs, some differences in the frequency of occurrence of different codes or index values may result". The counts of days above fixed thresholds differed in that way in this basin.
+The 2025 revision changed two things at once, the equations and the weather input. In this basin, the two moved the counts of extreme days in opposite directions. On the 13:00 observation, the new equations `r up_down(shift$version[1])` the days above a Fine Fuel Moisture Code of 91 by `r sprintf("%.1f", abs(shift$version[1]))` a season. Hourly weather then `r up_down(shift$input[1])` them by `r sprintf("%.1f", abs(shift$input[1]))`, for a net `r up_down(shift$migration[1], "rise", "fall")` of `r sprintf("%.1f", abs(shift$migration[1]))`. Above a Fire Weather Index of 19, the new equations `r up_down(shift$version[2], "added", "removed")` `r sprintf("%.1f", abs(shift$version[2]))` days and hourly weather `r up_down(shift$input[2], "added", "removed")` `r sprintf("%.1f", abs(shift$input[2]))`, so the two nearly cancelled. Whether they would cancel at another station was not tested. Before the revision, @hanes2021classes [p. 2] had written that "while modifications to the FWI System are being planned to reproduce the general existing range in observed outputs, some differences in the frequency of occurrence of different codes or index values may result". The counts of days above fixed thresholds differed in that way in this basin.
 
-The two changes did not move the counts in the directions expected. In the Northwest Territories, the hourly code of 1977 and the diurnally adjusted code had both "consistently overestimated the minimum moisture content" of needle litter and feathermoss on dry days [@beck2004diurnal, pp. 213, 218]. FWI2025 cut in half the time lag of the 1977 hourly Fine Fuel Moisture Code, so that fine fuels dried faster [@cffdg2025fwi2025, p. 18]. It nonetheless `r up_down(shift$version[1])` the count of days above a Fine Fuel Moisture Code of 91 and `r up_down(shift$version[2])` the count above a Fire Weather Index of 19. `r reverse_phrase` At five stations in the Alps over 1951 to 2010, "Regional differences were highest for the FFMC, followed by the DMC and the DC, and could be attributed to the time lag of different forest soil layers" [@wastl2013large, abstract]. Faster drying should therefore have acted most strongly on the Fine Fuel Moisture Code and the counts built from it, which this record did not show. @rodrigues2020identifying noted of the Fire Weather Index that "a same result may be produced by different combinations of weather variables" [@rodrigues2020identifying, abstract]. Two changes acting on different parts of the calculation could therefore offset in the combined index while remaining visible in its parts.
+This study had expected the new equations to raise the count of days above a Fine Fuel Moisture Code of 91. FWI2025 halved the time lag of the 1977 hourly Fine Fuel Moisture Code, so that fine fuels dried faster [@cffdg2025fwi2025, p. 18]. In the Northwest Territories, the 1977 hourly code and the diurnally adjusted code had both "consistently overestimated the minimum moisture content" of needle litter and feathermoss on dry days [@beck2004diurnal, pp. 213, 218]. At five stations in the Alps over 1951 to 2010, "Regional differences were highest for the FFMC, followed by the DMC and the DC, and could be attributed to the time lag of different forest soil layers" [@wastl2013large, abstract]. Faster drying would therefore have acted most strongly on the Fine Fuel Moisture Code. Instead, on the 13:00 observation, the new equations lowered that count by `r sprintf("%.1f", abs(shift$version[1]))` days a season. @rodrigues2020identifying noted of the Fire Weather Index that "a same result may be produced by different combinations of weather variables" [@rodrigues2020identifying, abstract]. Two changes acting on different parts of the calculation could therefore offset in the combined index while remaining visible in its parts.
 
-At fixed 13:00 input, the version change moved `r slow_phrase`. The report had expected its cumulative rain thresholds to "err to the dry side of fuel moisture" on "days where two rainfall events are spaced apart by more than six hours" [@cffdg2025fwi2025, p. 21]. On days with one main rain event, it expected "little to no difference" [@cffdg2025fwi2025, p. 21]. Pathway C placed each day's rain in the first hour after sunrise, so the rain thresholds could explain little of the rise at fixed input. Drying over each daylight hour, in place of the monthly day length factors [@cffdg2025fwi2025, p. 20; @vanwagner1987fwi, pp. 12, 14], was consistent with that rise. The migration left the Duff Moisture Code `r up_down(shift$migration[4], "higher", "lower")` and the Drought Code `r up_down(shift$migration[5], "higher", "lower")` than under FWI1987. The hourly input `r up_down(shift$input[4])` the mean Duff Moisture Code by `r sprintf("%.1f", abs(shift$input[4]))` units. The report noted that placing once-daily rain after sunrise, with drying over the full day, "can bias the fuel moisture calculations to the drier side" [@cffdg2025fwi2025, p. 9]. S2 had that placement and S3 took rain at its observed hour. The mean Initial Spread Index `r up_down(shift$version[3], "rose", "fell")` under the version change despite the new wind cap. That was consistent with a 16:00 daily value taken nearer the afternoon peak than the 13:00 observation. Four metrics measured the rewritten components, the mean Initial Spread Index, the mean Duff Moisture Code, the peak Drought Code and days above the spread index's own 95th percentile. `r excl_word` of the four had a slope difference that excluded zero in any contrast.
+On the 13:00 observation, the new equations raised the mean Duff Moisture Code from `r sprintf("%.1f", lv_dmc[["s1"]])` to `r sprintf("%.1f", lv_dmc[["s2"]])`. They raised the peak Drought Code from `r sprintf("%.0f", lv_dc[["s1"]])` to `r sprintf("%.0f", lv_dc[["s2"]])`, both towards drier fuel. The report expected its cumulative rain thresholds to "err to the dry side of fuel moisture" on "days where two rainfall events are spaced apart by more than six hours", and "little to no difference" on days with one main rain event [@cffdg2025fwi2025, p. 21]. The 13:00 series placed each day's rain in the first hour after sunrise, so the rain thresholds could explain little of the rise. Drying over each daylight hour, in place of the monthly day length factors of FWI1987 [@cffdg2025fwi2025, p. 20; @vanwagner1987fwi, pp. 12, 14], was consistent with it. On hourly weather, the mean Duff Moisture Code fell to `r sprintf("%.1f", lv_dmc[["s3"]])`, below FWI1987, while the peak Drought Code changed little, at `r sprintf("%.0f", lv_dc[["s3"]])`. The report noted that placing once-daily rain after sunrise "can bias the fuel moisture calculations to the drier side" [@cffdg2025fwi2025, p. 9]. Hourly weather took rain at its observed hour instead. The mean Initial Spread Index rose from `r sprintf("%.1f", lv_isi[["s1"]])` to `r sprintf("%.1f", lv_isi[["s2"]])` under the new equations despite the new wind cap. That was consistent with a 16:00 daily value, taken nearer the afternoon peak than the 13:00 observation. Four metrics measured the rewritten components, the mean Initial Spread Index, the mean Duff Moisture Code, the peak Drought Code and days above the spread index's own 95th percentile. `r excl_word` of the four had a slope difference that excluded zero in any contrast.
 
 At Camden, New South Wales, three fire danger systems were compared on thirteen years of station data, each at its own observation time [@matthews2009comparison]. Differences in how each took in the weather "cancelled out some of the differences in structure" [@matthews2009comparison, p. 41]. The version and input effects did the same here for days above a Fire Weather Index of 19. That study followed no trend through the change. The one measured effect of input timing on a slope came from a global count of extreme days. In that count, the difference between daily aggregates and noon weather had a trend of 0.22 to 0.39 days per decade [@matteo2025challenges]. Over this window, that would have amounted to `r sprintf("%.1f", 0.22 * (yr_last - yr_first) / 10)` to `r sprintf("%.1f", 0.39 * (yr_last - yr_first) / 10)` days, against a median interval half width of `r sprintf("%.1f", res_rel * (yr_last - yr_first))` days for the percentile counts here. The null slope result therefore bounded the effect rather than excluding it.
 
@@ -4186,6 +5197,7 @@ OUT = os.path.join(ROOT, "02.inputs", "derived", "literature-quotation-verificat
 GLC = os.path.join(ROOT, "04.references", "standards", "CFS-FireDangerGroup-2025-GLC-X-42-FWI2025.pdf")
 # Catalogue records are read through the catalogue API.
 CATALOGUE = {"bcws2026psta": "bc-wildfire-psta-head-fire-intensity",
+             "bcws2026firecentres": "bc-wildfire-fire-centres",
              "bcws2026stations": "bc-wildfire-active-weather-stations"}
 UA = {"User-Agent": "forest-fire-index-trends/1.0"}
 # Web pages quoted in the manuscript, read from the captures saved on the date in
@@ -4833,10 +5845,9 @@ writeLines(meta_or("subtitle", ""), file.path(outputs, "subtitle.txt"))
 # README then simply does not show it, which is visible, instead of showing an
 # empty frame, which is not.
 EXPORTS <- list(
-  list("tbl-stations", agg, "The weather record. Coverage was the share of the 1 April to 30 September hours in which temperature, humidity and wind were all observed, before any gap filling."),
-  list("tbl-thresholds", tp, "Where each absolute threshold fell in each series' own 1991 to 2020 reference distribution."),
-  list("tbl-trends", tr, "Theil-Sen slopes per season for each seasonal metric under each series, pooled across stations."),
-  list("tbl-slopediff", sd_tab, "Difference in Theil-Sen slope between series, by metric and contrast, with paired bootstrap intervals."),
+  list("tbl-stations", bc_st_out, "Weather record by fire centre. Seasons kept, seasons in which at least 95% of the 1 April to 30 September hours were observed and no gap exceeded 24 hours."),
+  list("tbl-trends", bc_tt_export, sub(";[^;]*false discovery rate.*$", ".", bc_tt_cap)),
+  list("tbl-slopediff", bc_sd_export, sprintf(paste("Province slope differences between series, %d to %d. Difference, median station difference in", "Theil-Sen slope a season; 95%% CI, joint moving-block bootstrap 95%% confidence interval; *q*, false", "discovery rate within the twelve metrics of each contrast; version, FWI1987 to FWI2025 on the 13:00", "observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00", "observation to FWI2025 on hourly weather; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture", "Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index."), min(bc_kept$year), max(bc_kept$year))),
   list("tbl-ignition", it, "Negative binomial models of daily ignition counts on daily basin Fire Weather Index."),
   list("tbl-limits", lim, "What a window of this length could and could not resolve.")
 )
@@ -4849,10 +5860,10 @@ for (e in EXPORTS) {
 # Figure captions, keyed by label, so the README can carry them.
 FIGCAPS <- c(
   "fig-ignitions" = "Ignitions by season stacked by reported cause, with the share of incidents dated and the share attributed to a cause below.",
-  "fig-study-area" = "Study area, ignition record and weather record. Points were the wildfire incidents recorded inside the basin, coloured by reported cause; triangles were the five BC Wildfire Service fire weather stations, the entire weather record used. Coordinate reference system NAD83 / BC Albers, EPSG:3005.",
+  "fig-study-area" = gsub(" \\[@[^]]*\\]", "", bc_map_cap),
+  "fig-trigger-days" = "Change in days above fixed thresholds by fire centre. FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; bars, 95% confidence intervals; open symbols, *q* ≥ 0.05.",
   "fig-mechanism" = "Ten days of the hourly Fine Fuel Moisture Code at Penticton RS in August 2003 under FWI2025 driven by observed hourly weather and by the 13:00 observation alone. Both lines were FWI2025 on the same days.",
-  "fig-trends" = "Seasonal metrics by season under the three series, pooled across stations, with the Theil-Sen line for each.",
-  "fig-slopediff" = "Difference in Theil-Sen slope between series for the six extreme-day counts. Points were station estimates, and bars were paired bootstrap 95 per cent intervals."
+  "fig-trends" = sprintf("Trends by fire centre, %d to %d. FWI, Fire Weather Index; slope, median station Theil-Sen slope; bars, 95%% confidence intervals; open symbols, *q* ≥ 0.05.", min(bc_kept$year), max(bc_kept$year))
 )
 writeLines(paste(names(FIGCAPS), FIGCAPS, sep = "\t"),
            file.path(fig_dir, "captions.tsv"))
