@@ -1,4 +1,4 @@
-# Fire weather index trends in the Okanagan basin under the 2025 Canadian Forest Fire Danger Rating System
+# Fire weather index trends across British Columbia's six fire centres under the 2025 Canadian Forest Fire Danger Rating System
 
 Seamus Murphy, ORCID 0000-0002-1792-0351.
 

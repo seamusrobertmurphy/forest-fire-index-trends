@@ -1,6 +1,6 @@
 ---
 title: "Supplementary Material"
-subtitle: "Fire weather index trends in the Okanagan basin under the 2025 Canadian Forest Fire Danger Rating System"
+subtitle: "Fire weather index trends across British Columbia's six fire centres under the 2025 Canadian Forest Fire Danger Rating System"
 ---
 
 Checks of the FWI1987 implementation, the effect of the daily summary hour on FWI2025 counts, trends and threshold changes by fire centre, and the ignition record and models.
