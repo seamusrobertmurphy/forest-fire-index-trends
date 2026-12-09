@@ -1,13 +1,13 @@
-"Metric","Median observed slope","Minimum detectable trend","Minimum detectable change over the window","Observed change over the window"
-"Mean FWI",0.18,0.308,10.46,6.14
-"Seasonal severity rating",13.486,26.895,914.43,458.54
-"Peak BUI",1.74,6.024,204.81,59.17
-"Mean ISI",0.04,0.089,3.04,1.37
-"Mean DMC",0.883,2.363,80.34,30.02
-"Peak DC",3.639,10.65,362.11,123.72
-"Days FFMC > 91",0.751,1.081,36.76,25.54
-"Days FWI > 19",0.739,1.551,52.74,25.11
-"Days FWI > 30",0.625,1.295,44.04,21.25
-"Days FWI above own 90th percentile",0.372,0.9,30.6,12.66
-"Days FWI above own 95th percentile",0.149,0.598,20.33,5.07
-"Days ISI above own 95th percentile",0.07,0.443,15.06,2.39
+"Metric","Observed slope","Detectable trend","Below detectable (%)"
+"Mean FWI","0.17","0.36","93.2"
+"Seasonal severity rating","9.89","25.48","95.1"
+"Peak BUI","1.26","4.16","97.9"
+"Mean ISI","0.04","0.10","88.1"
+"Mean DMC","0.49","1.44","97.2"
+"Peak DC","2.94","11.84","99.8"
+"Days above FFMC 91","0.63","1.18","91.0"
+"Days above FWI 19","0.75","1.72","93.7"
+"Days above FWI 30","0.26","1.15","97.7"
+"Days FWI above own 90th percentile","0.47","1.40","97.0"
+"Days FWI above own 95th percentile","0.22","1.00","99.3"
+"Days ISI above own 95th percentile","0.18","0.63","95.3"

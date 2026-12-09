@@ -29,6 +29,9 @@ cffdg2025fwi2025,primarily relevant for extreme fire conditions,2025 report pdf,
 girardin2009summer,recorded a trend toward decreasing dryness,abstract,True
 cffdg2025fwi2025,will err to the dry side of fuel moisture,2025 report pdf,True
 cffdg2025fwi2025,days where two rainfall events are spaced apart by more than six hours,2025 report pdf,True
+andrews2003evaluation,"}
+
+In British Columbia, @haughian2012climate [p. 6] wrote that ",abstract,False
 bcws2026firecentres,BC Wildfire Service Fire Centre jurisdiction boundaries,catalogue record,True
 cffdg2025fwi2025,a generalized pine forest (similar to C-3),2025 report pdf,True
 cffdg2025fwi2025,a better approximation of the diurnal change in moisture associated with the actual day,2025 report pdf,True
@@ -72,10 +75,10 @@ eccc2018lightningfaq,does not have a website for historical lightning,saved page
 eccc2018lightningfaq,by contacting your weather service,saved page,True
 magnussen2012bc,typically in excess of 100%,pdf,True
 matteo2025challenges,increased by 2.65 days per decade,saved text,True
+rodrigues2020identifying,a same result may be produced by different combinations of weather variables,saved text,True
 hanes2021classes,"while modifications to the FWI System are being planned to reproduce the general existing range in observed outputs, some differences in the frequency of occurrence of different codes or index values may result",pdf,True
 beck2004diurnal,consistently overestimated the minimum moisture content,saved text,True
 wastl2013large,"Regional differences were highest for the FFMC, followed by the DMC and the DC, and could be attributed to the time lag of different forest soil layers",saved text,True
-rodrigues2020identifying,a same result may be produced by different combinations of weather variables,saved text,True
 cffdg2025fwi2025,err to the dry side of fuel moisture,2025 report pdf,True
 cffdg2025fwi2025,days where two rainfall events are spaced apart by more than six hours,2025 report pdf,True
 cffdg2025fwi2025,can bias the fuel moisture calculations to the drier side,2025 report pdf,True

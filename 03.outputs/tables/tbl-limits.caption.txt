@@ -1,1 +1,1 @@
-What a window of this length could and could not resolve.
+Detectable trends by metric, 1991 to 2025. Observed, median station Theil-Sen slope a season; detectable, median minimum detectable trend a season at 90% power; below detectable, share of station trends smaller than their own detectable trend; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.

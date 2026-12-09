@@ -1,7 +1,7 @@
 # Highlights
 
-- The 1984 and 2025 Fire Weather Index versions were run on one record over 31 seasons
-- Hourly FWI2025 raised days above Fine Fuel Moisture Code 91 from 57 to 62 a season
-- Of 144 trends, 140 were positive and 35 passed the corrected test, 33 at one station
-- No slope difference excluded zero; lightning ignition skill differed by 0.0005 a day
-- Report trends as days above a percentile threshold and state the index version
+- Both Fire Weather Index versions were run at 190 stations across British Columbia
+- Mean FWI rose at 93% of stations, and neither version nor input changed a trend
+- FWI2025 added 8.2 days a season above FWI 19; hourly weather removed 12.0
+- By fire centre, the net fall ranged from 0.7 days in Northwest to 6.1 in Coastal
+- Trends were comparable across versions, but counts above fixed values were not

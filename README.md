@@ -6,29 +6,25 @@ Everything below is generated from the render of `01.manuscript/manuscript.qmd` 
 
 ## Abstract
 
-In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends had been computed under earlier versions, as had the fixed index values at which agencies rated danger high or extreme. No study had tested whether these revisions changed those trends. This study used hourly records from five stations in the Okanagan basin, British Columbia, each holding 6 to 27 complete fire seasons between 1991 and 2025. Daily indices were computed under both versions from the 13:00 local time observation and under the 2025 version from hourly weather, giving three series. Trends in twelve metrics were estimated by Theil-Sen slope and Mann-Kendall test with Hamed and Rao's autocorrelation correction, and slope differences by moving-block bootstrap. Of 144 trends, 140 were positive and 35 passed false discovery rate correction, 33 of them at one station. No slope difference between series excluded zero, so the revision changed no trend detectably. Instead, days per season above a Fine Fuel Moisture Code of 91 rose from 57 to 62 when the 2025 version ran on hourly weather. Combining the two versions in one record would thus add 4.7 days caused by the revision rather than the weather. Under the 2025 version, days above a Fire Weather Index of 19 stayed at 78 on hourly weather but rose to 85 on the 13:00 observation. Fire danger trends could therefore be compared between the two versions, but counts of days above a fixed index value could not. 
+In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends had been computed under earlier versions, as had the fixed index values at which agencies rated danger high or extreme. No study had tested whether these revisions changed those trends. This study used hourly records from 190 stations in the six fire centres of British Columbia, each holding 15 to 29 complete fire seasons between 1991 and 2025. Daily indices were computed under both versions from the 13:00 observation and under the 2025 version from hourly weather, giving three series. Trends in twelve metrics were estimated by Theil-Sen slope and Mann-Kendall test with Hamed and Rao's autocorrelation correction, and slope differences by moving-block bootstrap. Of 6,840 station trends, 5,994 were positive and 1,367 passed false discovery rate correction. No slope difference between series passed the correction, so the revision changed no trend detectably. Instead, the 2025 version added 8.2 days a season above a Fire Weather Index of 19 on the 13:00 observation, and hourly weather removed 12.0. The net fall of 3.8 days ranged by fire centre from 6.1 in Coastal to 0.7 in Northwest. Combining the two versions in one record would thus remove days caused by the revision rather than the weather. The earlier version narrowly predicted held-out daily ignitions best in all twelve comparisons. Fire danger trends could therefore be compared between the two versions, but counts of days above a fixed index value could not. 
 
 ## Figures
 
-**Figure 1.** Study area, ignition record and weather record. Okanagan River watershed group, British Columbia Freshwater Atlas (GeoBC Branch, 2026d), 795,417 ha. Points were the 8,176 wildfire incidents recorded inside the basin between 1980 and 2025 in the BC Wildfire Service historical incident record (BC Wildfire Service, 2026c), coloured by reported cause. Incidents before 1991 preceded the study period. Of all incidents, 3,633 had no recorded cause and were drawn as unknown. Triangles were the 5 BC Wildfire Service fire weather stations inside the basin (BC Wildfire Service, 2026a), the entire weather record used. Lakes, streams and municipalities came from the Freshwater Atlas and the provincial administrative boundaries (GeoBC Branch, 2026b, 2026c; Governance and Structure Branch, 2026). Relief was a hillshade of a 99 m digital elevation model (Amazon Web Services, 2026). Coordinate reference system NAD83 / BC Albers, EPSG:3005; graticule labelled in WGS84 degrees. Representative fraction approximately 1:861,000 at a 132 mm panel width. Map lines delineate study areas and do not necessarily depict accepted national boundaries.
+**Figure 1.** Fire centres and fire weather stations of British Columbia. Scale, 1:10,000,000; projection, BC Albers (EPSG:3005); fire centres, BC Wildfire Service (BC Wildfire Service, 2026b); points, the 190 stations analysed (BC Wildfire Service, 2026c); coastline, Natural Earth (Natural Earth, 2026). Map lines delineate study areas and do not necessarily depict accepted national boundaries.
 
 ![fig-study-area](03.outputs/figures/mfig-fig-study-area-1.png)
 
-**Figure 2.** Ignitions by season and the completeness of their records. Upper panel, incidents per season by reported cause, 8,176 in all. Lower panel, the share of incidents with an ignition date and the share with a recorded cause. The two shares were 100 and 92 per cent before 2000 and 67 and 40 per cent from 2000 onward.
+**Figure 2.** Change in days above fixed thresholds by fire centre. FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; bars, 95% confidence intervals; open symbols, q ≥ 0.05.
 
-![fig-ignitions](03.outputs/figures/mfig-fig-ignitions-1.png)
+![fig-trigger-days](03.outputs/figures/mfig-fig-trigger-days-1.png)
 
 **Figure 3.** Ten days of the hourly Fine Fuel Moisture Code at Penticton RS in August 2003, under FWI2025. One line was driven by the observed hourly weather and the other by the 13:00 observation alone. Both lines were FWI2025 on the same days, and they differed only in the weather input. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value.
 
 ![fig-mechanism](03.outputs/figures/mfig-fig-mechanism-1.png)
 
-**Figure 4.** Seasonal metrics by season under the three series, pooled across stations as the station mean. The set of stations reporting changed between seasons, so the points did not follow a fixed set of stations. Each line was drawn through the median point of the station means, with the slope the trend table reported, the median of the per-station Theil-Sen slopes for that series. The second question concerned the extreme-day counts, under the prediction that the absolute counts separated between series and the relative counts did not. FWI was the Fire Weather Index, BUI the Buildup Index and ISI the Initial Spread Index. DMC was the Duff Moisture Code, DC the Drought Code and FFMC the Fine Fuel Moisture Code.
+**Figure 4.** Trends by fire centre, 1991 to 2025. FWI, Fire Weather Index; slope, median station Theil-Sen slope; bars, 95% confidence intervals; open symbols, q ≥ 0.05.
 
 ![fig-trends](03.outputs/figures/mfig-fig-trends-1.png)
-
-**Figure 5.** Difference in Theil-Sen slope between series for the six extreme-day counts, which were all measured in days per season and shared one axis. Points were station estimates, and bars were paired moving-block bootstrap 95 per cent intervals over 4,000 resamples of blocks of consecutive seasons. Red marked the three absolute thresholds and blue the three thresholds internal to each series. The prediction under test was that the red points separated from zero and the blue ones did not. FFMC was the Fine Fuel Moisture Code, FWI the Fire Weather Index and ISI the Initial Spread Index.
-
-![fig-slopediff](03.outputs/figures/mfig-fig-slopediff-1.png)
 
 ## Tables
 
@@ -40,149 +36,71 @@ In 2025, Canada revised the equations and weather input of its Fire Weather Inde
 | Days above absolute thresholds, FFMC 91, FWI 19 and FWI 30 | Positive trend; steeper under FWI2025 than FWI1987; input resolution also moves the count | Faster litter drying than the 1977 hourly Fine Fuel Moisture Code (Canadian Forest Service Fire Danger Group, 2025, p. 18), and this study’s conjecture that FWI2025 also dried faster than the daily FWI1987 code; mostly positive trends where largest and significant in “potential fire spread days”, days with FWI above 19, over Canada 1979 to 2002 and the contiguous United States 1979 to 2015 (Jain et al., 2017, pp. 1009, 1011, 1013); extreme days sensitive to how the input weather is summarised (Herrera et al., 2013; Rodell et al., 2024), and the difference in their count between daily aggregates and noon weather had a trend of 0.22 to 0.39 days per decade (Matteo et al., 2025) |
 | Days above each series’ own 90th and 95th percentiles | Positive trend; little difference between series; bias outside the base period | Percentile thresholds “sample the same part of the probability distribution” at each location, here in each series (Zhang et al., 2011, p. 855); days above the 95th percentile of an index rose with “increasing trends and change points for many parts of the world, including western North America” under a block bootstrap Mann-Kendall test (Richardson et al., 2022, p. 4); base-period inhomogeneity (Dunn and Morice, 2022; Zhang et al., 2005) |
 | Mean Initial Spread Index and days above its own 95th percentile | Positive trend; little difference between series, because the new wind function acts only above 40 km h-1 | The fire weather day of Richardson et al. (2022), a day when a fire danger index exceeded its climatological 95th percentile; the wind function change “primarily relevant for extreme fire conditions” (Canadian Forest Service Fire Danger Group, 2025, p. 21) |
-| Mean Duff Moisture Code and peak Drought Code | Positive trend; higher level under FWI2025 than FWI1987 at fixed input, and a different level under hourly input; trend unchanged | Per degree of warming, precipitation had to rise about 10 per cent for the Duff Moisture Code and 5 per cent for the Drought Code to hold the mean code unchanged (Flannigan et al., 2016, p. 59); over 1901 to 2002 western Canada “recorded a trend toward decreasing dryness” in the Monthly Drought Code, a form of the Drought Code computed from monthly weather (Girardin and Wotton, 2009); at fixed input, drying over each hour between sunrise and sunset in place of the monthly day length factors of FWI1987 (Canadian Forest Service Fire Danger Group, 2025, p. 20; Van Wagner, 1987a, pp. 12, 14); under hourly input, cumulative rain thresholds “will err to the dry side of fuel moisture” on “days where two rainfall events are spaced apart by more than six hours” (Canadian Forest Service Fire Danger Group, 2025, p. 21); the startup value moved the early season Drought Code (McElhinny et al., 2020) |
+| Mean Duff Moisture Code and peak Drought Code | Positive trend; higher level under FWI2025 than FWI1987 at fixed input, and a different level under hourly input; trend unchanged | Per degree of warming, precipitation had to rise about 10% for the Duff Moisture Code and 5% for the Drought Code to hold the mean code unchanged (Flannigan et al., 2016, p. 59); over 1901 to 2002 western Canada “recorded a trend toward decreasing dryness” in the Monthly Drought Code, a form of the Drought Code computed from monthly weather (Girardin and Wotton, 2009); at fixed input, drying over each hour between sunrise and sunset in place of the monthly day length factors of FWI1987 (Canadian Forest Service Fire Danger Group, 2025, p. 20; Van Wagner, 1987a, pp. 12, 14); under hourly input, cumulative rain thresholds “will err to the dry side of fuel moisture” on “days where two rainfall events are spaced apart by more than six hours” (Canadian Forest Service Fire Danger Group, 2025, p. 21); the startup value moved the early season Drought Code (McElhinny et al., 2020) |
 | Daily lightning, person-caused and all-cause ignitions | Positive association with daily danger; weaker for lightning without strike data | Daily fire occurrence in British Columbia (Magnussen and Taylor, 2012); strike data in lightning occurrence models (Wotton and Martell, 2005, pp. 1392, 1396); percentile analysis and logistic regression of fire days on an index (Andrews et al., 2003) |
 
-**Table 2.** The weather record. Season counts ran from 1988 to 2025. A season was kept when coverage reached 95 per cent and no single gap exceeded 24 hours, and was otherwise dropped. A station was not reporting in a season with no record. Coverage was the share of the 1 April to 30 September hours in which temperature, humidity and wind were all observed, before any gap filling.
+**Table 2.** Weather record by fire centre. Seasons kept, seasons in which at least 95% of the 1 April to 30 September hours were observed and no gap exceeded 24 hours.
 
-| Station | Station number | Elevation (m) | Installed | First season kept | Last season kept | Seasons kept | Seasons dropped | Not reporting | Median coverage (%) |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Penticton RS | 328 | 492 | 1988 | 1991 | 2025 | 27 | 11 | 0 | 100.0 |
-| McCuddy | 334 | 1,023 | 1989 | 1994 | 2025 | 26 | 11 | 1 | 100.0 |
-| Fintry | 298 | 526 | 1990 | 1996 | 2025 | 25 | 7 | 6 | 100.0 |
-| Brenda Mines | 283 | 1,463 | 1989 | 1998 | 2025 | 20 | 17 | 1 | 99.9 |
-| West Kelowna | 1277 | 650 | 2016 | 2017 | 2024 | 6 | 3 | 29 | 99.8 |
-
-**Table 3.** Where each absolute threshold fell in each series’ own 1991 to 2020 reference distribution, averaged over stations. A threshold at the same percentile in every series would have meant the three series were interchangeable for counting extremes. The reference median was the median of that component over the same distribution. Days per season above were the mean over every kept station-season from 1991 to 2025.
-
-| Series | Component | Threshold | Percentile of threshold | Days per season above | Reference median |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| S1: FWI1987, 13:00 observation | FFMC | 91 | 65.1 | 57.2 | 89.3 |
-| S2: FWI2025, 13:00 observation | FFMC | 91 | 66.2 | 55.4 | 89.5 |
-| S3: FWI2025, hourly observation | FFMC | 91 | 62.5 | 61.9 | 89.8 |
-| S1: FWI1987, 13:00 observation | FWI | 19 | 52.5 | 78.1 | 19.3 |
-| S2: FWI2025, 13:00 observation | FWI | 19 | 47.6 | 85.4 | 21.4 |
-| S3: FWI2025, hourly observation | FWI | 19 | 52.6 | 77.8 | 19.5 |
-| S1: FWI1987, 13:00 observation | FWI | 30 | 74.8 | 43.0 | 19.3 |
-| S2: FWI2025, 13:00 observation | FWI | 30 | 72.4 | 46.7 | 21.4 |
-| S3: FWI2025, hourly observation | FWI | 30 | 75.2 | 42.9 | 19.5 |
-
-**Table 4.** Theil-Sen slopes per season for each seasonal metric under each series, pooled across stations as the median station slope, with the range across stations. Significance was tested by Mann-Kendall with the Hamed and Rao variance correction. The count was of stations at which the false discovery rate adjusted p value fell below 0.05 within that station’s twelve-metric family. The minimum detectable trend was the slope this record could resolve at 90 per cent power.
-
-| Series | Metric | Stations | Median slope | Slope range | Stations q < 0.05 | Min detectable |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| S1: FWI1987, 13:00 observation | Mean FWI | 4 | 0.176 | 0.07 to 0.37 | 1 | 0.308 |
-| S2: FWI2025, 13:00 observation | Mean FWI | 4 | 0.166 | 0.09 to 0.36 | 1 | 0.311 |
-| S3: FWI2025, hourly observation | Mean FWI | 4 | 0.181 | 0.04 to 0.38 | 1 | 0.319 |
-| S1: FWI1987, 13:00 observation | Seasonal severity rating | 4 | 13.376 | 7.29 to 28.06 | 1 | 25.835 |
-| S2: FWI2025, 13:00 observation | Seasonal severity rating | 4 | 13.884 | 5.24 to 29.93 | 1 | 26.960 |
-| S3: FWI2025, hourly observation | Seasonal severity rating | 4 | 14.817 | 7.17 to 29.85 | 1 | 26.996 |
-| S1: FWI1987, 13:00 observation | Peak BUI | 4 | 1.606 | 0.78 to 2.76 | 0 | 5.400 |
-| S2: FWI2025, 13:00 observation | Peak BUI | 4 | 1.671 | 0.91 to 3.05 | 0 | 6.215 |
-| S3: FWI2025, hourly observation | Peak BUI | 4 | 1.918 | 1.32 to 3.20 | 0 | 7.008 |
-| S1: FWI1987, 13:00 observation | Mean ISI | 4 | 0.038 | 0.00 to 0.09 | 1 | 0.086 |
-| S2: FWI2025, 13:00 observation | Mean ISI | 4 | 0.034 | 0.00 to 0.10 | 1 | 0.096 |
-| S3: FWI2025, hourly observation | Mean ISI | 4 | 0.044 | 0.01 to 0.09 | 1 | 0.090 |
-| S1: FWI1987, 13:00 observation | Mean DMC | 4 | 0.881 | 0.48 to 1.30 | 1 | 2.202 |
-| S2: FWI2025, 13:00 observation | Mean DMC | 4 | 0.917 | 0.57 to 1.34 | 1 | 2.399 |
-| S3: FWI2025, hourly observation | Mean DMC | 4 | 0.778 | 0.60 to 1.66 | 1 | 2.601 |
-| S1: FWI1987, 13:00 observation | Peak DC | 4 | 3.593 | 3.15 to 7.84 | 1 | 10.121 |
-| S2: FWI2025, 13:00 observation | Peak DC | 4 | 3.756 | 2.95 to 9.01 | 1 | 10.862 |
-| S3: FWI2025, hourly observation | Peak DC | 4 | 3.894 | 3.44 to 9.08 | 1 | 10.744 |
-| S1: FWI1987, 13:00 observation | Days FFMC > 91 | 4 | 0.761 | 0.28 to 1.33 | 1 | 1.135 |
-| S2: FWI2025, 13:00 observation | Days FFMC > 91 | 4 | 0.715 | 0.33 to 1.23 | 1 | 1.045 |
-| S3: FWI2025, hourly observation | Days FFMC > 91 | 4 | 0.751 | 0.26 to 1.22 | 1 | 1.040 |
-| S1: FWI1987, 13:00 observation | Days FWI > 19 | 4 | 0.798 | 0.45 to 1.50 | 1 | 1.594 |
-| S2: FWI2025, 13:00 observation | Days FWI > 19 | 4 | 0.710 | 0.48 to 1.70 | 1 | 1.580 |
-| S3: FWI2025, hourly observation | Days FWI > 19 | 4 | 0.696 | 0.40 to 1.35 | 1 | 1.509 |
-| S1: FWI1987, 13:00 observation | Days FWI > 30 | 4 | 0.711 | 0.20 to 1.43 | 1 | 1.327 |
-| S2: FWI2025, 13:00 observation | Days FWI > 30 | 4 | 0.654 | 0.10 to 1.44 | 1 | 1.317 |
-| S3: FWI2025, hourly observation | Days FWI > 30 | 4 | 0.606 | 0.36 to 1.25 | 1 | 1.295 |
-| S1: FWI1987, 13:00 observation | Days FWI above own 90th percentile | 4 | 0.337 | 0.17 to 0.72 | 2 | 0.991 |
-| S2: FWI2025, 13:00 observation | Days FWI above own 90th percentile | 4 | 0.450 | 0.09 to 0.78 | 1 | 0.857 |
-| S3: FWI2025, hourly observation | Days FWI above own 90th percentile | 4 | 0.333 | 0.16 to 0.79 | 2 | 0.863 |
-| S1: FWI1987, 13:00 observation | Days FWI above own 95th percentile | 4 | 0.141 | 0.12 to 0.37 | 1 | 0.700 |
-| S2: FWI2025, 13:00 observation | Days FWI above own 95th percentile | 4 | 0.172 | 0.11 to 0.43 | 1 | 0.571 |
-| S3: FWI2025, hourly observation | Days FWI above own 95th percentile | 4 | 0.148 | 0.14 to 0.26 | 1 | 0.594 |
-| S1: FWI1987, 13:00 observation | Days ISI above own 95th percentile | 4 | 0.087 | -0.04 to 0.32 | 1 | 0.472 |
-| S2: FWI2025, 13:00 observation | Days ISI above own 95th percentile | 4 | 0.058 | -0.08 to 0.36 | 1 | 0.454 |
-| S3: FWI2025, hourly observation | Days ISI above own 95th percentile | 4 | 0.114 | -0.07 to 0.24 | 1 | 0.380 |
-
-**Table 5.** Difference in Theil-Sen slope between series, by metric and contrast, pooled across stations as the median. Intervals were paired moving-block bootstrap percentile intervals over 4,000 resamples of blocks of consecutive seasons. The resampling preserved both the dependence between series that shared a weather record and the serial correlation within each. Stations excluding zero counted the stations whose own interval did not contain zero. The last column applied the Benjamini and Hochberg correction within each station’s twelve-metric family for that contrast.
-
-| Contrast | Scheme | Metric | Stations | Median difference | Stations excluding zero | Stations q < 0.05 |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| Version change, input held at 13:00 | level | Mean FWI | 4 | -0.005 | 0 | 0 |
-| Version change, input held at 13:00 | level | Seasonal severity rating | 4 | -0.085 | 0 | 0 |
-| Version change, input held at 13:00 | level | Peak BUI | 4 | 0.146 | 0 | 0 |
-| Version change, input held at 13:00 | level | Mean ISI | 4 | -0.001 | 0 | 0 |
-| Version change, input held at 13:00 | level | Mean DMC | 4 | 0.042 | 0 | 0 |
-| Version change, input held at 13:00 | level | Peak DC | 4 | 0.455 | 0 | 0 |
-| Version change, input held at 13:00 | absolute | Days FFMC > 91 | 4 | -0.029 | 0 | 0 |
-| Version change, input held at 13:00 | absolute | Days FWI > 19 | 4 | -0.023 | 0 | 0 |
-| Version change, input held at 13:00 | absolute | Days FWI > 30 | 4 | -0.057 | 0 | 0 |
-| Version change, input held at 13:00 | relative | Days FWI above own 90th percentile | 4 | 0.044 | 0 | 0 |
-| Version change, input held at 13:00 | relative | Days FWI above own 95th percentile | 4 | 0.031 | 0 | 0 |
-| Version change, input held at 13:00 | relative | Days ISI above own 95th percentile | 4 | -0.020 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Mean FWI | 4 | 0.011 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Seasonal severity rating | 4 | 0.923 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Peak BUI | 4 | 0.247 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Mean ISI | 4 | 0.010 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Mean DMC | 4 | -0.022 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | level | Peak DC | 4 | 0.271 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | absolute | Days FFMC > 91 | 4 | -0.021 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | absolute | Days FWI > 19 | 4 | -0.062 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | absolute | Days FWI > 30 | 4 | -0.048 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | relative | Days FWI above own 90th percentile | 4 | -0.038 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | relative | Days FWI above own 95th percentile | 4 | -0.030 | 0 | 0 |
-| Input resolution change, version held at FWI2025 | relative | Days ISI above own 95th percentile | 4 | 0.017 | 0 | 0 |
-| Operational migration, both changes | level | Mean FWI | 4 | 0.005 | 0 | 0 |
-| Operational migration, both changes | level | Seasonal severity rating | 4 | 1.006 | 0 | 0 |
-| Operational migration, both changes | level | Peak BUI | 4 | 0.373 | 0 | 0 |
-| Operational migration, both changes | level | Mean ISI | 4 | 0.006 | 0 | 0 |
-| Operational migration, both changes | level | Mean DMC | 4 | 0.036 | 0 | 0 |
-| Operational migration, both changes | level | Peak DC | 4 | 0.593 | 0 | 0 |
-| Operational migration, both changes | absolute | Days FFMC > 91 | 4 | -0.061 | 0 | 0 |
-| Operational migration, both changes | absolute | Days FWI > 19 | 4 | -0.101 | 0 | 0 |
-| Operational migration, both changes | absolute | Days FWI > 30 | 4 | -0.105 | 0 | 0 |
-| Operational migration, both changes | relative | Days FWI above own 90th percentile | 4 | 0.019 | 0 | 0 |
-| Operational migration, both changes | relative | Days FWI above own 95th percentile | 4 | 0.001 | 0 | 0 |
-| Operational migration, both changes | relative | Days ISI above own 95th percentile | 4 | -0.035 | 0 | 0 |
-
-**Table 6.** Negative binomial models of daily ignition counts on daily basin Fire Weather Index (FWI), over the 1 May to 30 September window. Each model also included season as a fixed effect, two annual harmonics in day of year and the number of contributing stations. The coefficient was the log change in expected count per unit of Fire Weather Index, identified from within-season variation only. Held-out log likelihood was the mean per day under leave-one-season-out refitting. A larger value was better, and the comparison between series, not the absolute value, was the quantity of interest. The held-out log likelihood was computed for the lightning and all-cause responses with no size limit.
-
-| Response | Series | Coefficient | 95% Wald interval | Rate ratio per 10 FWI | Held-out log likelihood |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Lightning, no size limit | S1: FWI1987, 13:00 observation | 0.0161 | 0.0052 to 0.0269 | 1.17 | -0.4201 |
-| Lightning, no size limit | S2: FWI2025, 13:00 observation | 0.0110 | -0.0005 to 0.0225 | 1.12 | -0.4206 |
-| Lightning, no size limit | S3: FWI2025, hourly observation | 0.0099 | -0.0003 to 0.0200 | 1.10 | -0.4206 |
-| Person-caused, no size limit | S1: FWI1987, 13:00 observation | 0.0480 | 0.0421 to 0.0539 | 1.62 |  |
-| Person-caused, no size limit | S2: FWI2025, 13:00 observation | 0.0489 | 0.0428 to 0.0550 | 1.63 |  |
-| Person-caused, no size limit | S3: FWI2025, hourly observation | 0.0412 | 0.0360 to 0.0465 | 1.51 |  |
-| All causes, no size limit | S1: FWI1987, 13:00 observation | 0.0332 | 0.0289 to 0.0375 | 1.39 | -1.1637 |
-| All causes, no size limit | S2: FWI2025, 13:00 observation | 0.0329 | 0.0283 to 0.0374 | 1.39 | -1.1664 |
-| All causes, no size limit | S3: FWI2025, hourly observation | 0.0287 | 0.0247 to 0.0327 | 1.33 | -1.1672 |
-| All causes, at least 1 ha | S1: FWI1987, 13:00 observation | 0.0706 | 0.0585 to 0.0827 | 2.03 |  |
-| All causes, at least 1 ha | S2: FWI2025, 13:00 observation | 0.0702 | 0.0582 to 0.0823 | 2.02 |  |
-| All causes, at least 1 ha | S3: FWI2025, hourly observation | 0.0670 | 0.0568 to 0.0772 | 1.95 |  |
-| All causes, at least 4 ha | S1: FWI1987, 13:00 observation | 0.0846 | 0.0673 to 0.1018 | 2.33 |  |
-| All causes, at least 4 ha | S2: FWI2025, 13:00 observation | 0.0826 | 0.0660 to 0.0992 | 2.28 |  |
-| All causes, at least 4 ha | S3: FWI2025, hourly observation | 0.0845 | 0.0706 to 0.0984 | 2.33 |  |
-
-**Table 7.** What a window of this length could and could not resolve. The minimum detectable trend was the slope at which a two-sided test at alpha 0.05 reached 90 per cent power. The power was computed from the residual spread of that metric about its own Theil-Sen line. The slope was adjusted for the efficiency of the Theil-Sen estimator relative to least squares and inflated for lag-one autocorrelation of the residuals. A metric whose observed change was smaller than its minimum detectable change was not evidence of no trend. Such a metric was evidence that this record could not detect a trend of that size.
-
-| Metric | Median observed slope | Minimum detectable trend | Minimum detectable change over the window | Observed change over the window |
+| Fire centre | Stations | Seasons kept, median (range) | Stations kept before 1998 | Elevation (m) |
 | :--- | :--- | :--- | :--- | :--- |
-| Mean FWI | 0.180 | 0.308 | 10.46 | 6.14 |
-| Seasonal severity rating | 13.486 | 26.895 | 914.43 | 458.54 |
-| Peak BUI | 1.740 | 6.024 | 204.81 | 59.17 |
-| Mean ISI | 0.040 | 0.089 | 3.04 | 1.37 |
-| Mean DMC | 0.883 | 2.363 | 80.34 | 30.02 |
-| Peak DC | 3.639 | 10.650 | 362.11 | 123.72 |
-| Days FFMC > 91 | 0.751 | 1.081 | 36.76 | 25.54 |
-| Days FWI > 19 | 0.739 | 1.551 | 52.74 | 25.11 |
-| Days FWI > 30 | 0.625 | 1.295 | 44.04 | 21.25 |
-| Days FWI above own 90th percentile | 0.372 | 0.900 | 30.60 | 12.66 |
-| Days FWI above own 95th percentile | 0.149 | 0.598 | 20.33 | 5.07 |
-| Days ISI above own 95th percentile | 0.070 | 0.443 | 15.06 | 2.39 |
+| Cariboo | 24 | 19 (15–27) | 15 | 701–1,675 |
+| Coastal | 27 | 20 (15–28) | 9 | 15–1,174 |
+| Kamloops | 33 | 22 (16–29) | 21 | 408–1,683 |
+| Northwest | 25 | 20 (15–29) | 9 | 55–1,086 |
+| Prince George | 45 | 19 (15–27) | 10 | 375–1,873 |
+| Southeast | 36 | 20 (15–29) | 14 | 609–1,647 |
+| British Columbia | 190 | 20 (15–29) | 78 | 15–1,873 |
+
+**Table 3.** Province trends in seasonal metrics, 1991 to 2025. Slope, median station Theil-Sen slope a season; 95% CI, joint moving-block bootstrap 95% confidence interval; positive, share of the 190 stations with a positive slope; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index; * q ≤ 0.05, false discovery rate within the twelve metrics of each series.
+
+|  | FWI1987 on the 13:00 observation | FWI2025 on the 13:00 observation | FWI2025 on hourly weather |
+| :--- | :--- | :--- | :--- |
+| Metric | Unit | Slope [95% CI] | Positive (%) | Slope [95% CI] | Positive (%) | Slope [95% CI] | Positive (%) |
+| Mean FWI | Index | 0.17 [0.06, 0.28]* | 93 | 0.18 [0.06, 0.31]* | 93 | 0.16 [0.05, 0.26]* | 93 |
+| Seasonal severity rating | Index | 9.43 [3.37, 16.35]* | 95 | 12.04 [3.84, 20.33]* | 94 | 8.56 [2.63, 15.23]* | 92 |
+| Peak BUI | Index | 1.19 [0.33, 1.92]* | 92 | 1.36 [0.25, 2.18]* | 92 | 1.23 [0.27, 2.05]* | 90 |
+| Mean ISI | Index | 0.05 [0.01, 0.09]* | 90 | 0.04 [0.01, 0.10] | 87 | 0.04 [0.01, 0.09] | 89 |
+| Mean DMC | Index | 0.52 [0.16, 0.75]* | 96 | 0.54 [0.13, 0.79]* | 95 | 0.40 [0.09, 0.62]* | 94 |
+| Peak DC | Index | 2.84 [−0.33, 4.67] | 76 | 3.05 [−0.42, 4.94] | 76 | 2.91 [−0.47, 4.94] | 76 |
+| Days above FFMC 91 | Days | 0.63 [0.17, 1.00]* | 94 | 0.62 [0.20, 1.05]* | 93 | 0.64 [0.15, 1.02]* | 93 |
+| Days above FWI 19 | Days | 0.76 [0.25, 1.30]* | 91 | 0.81 [0.29, 1.53]* | 90 | 0.62 [0.21, 1.12]* | 89 |
+| Days above FWI 30 | Days | 0.25 [0.00, 0.46] | 70 | 0.33 [0.03, 0.68] | 77 | 0.19 [0.00, 0.44] | 70 |
+| Days FWI above own 90th percentile | Days | 0.48 [0.18, 0.90]* | 93 | 0.45 [0.15, 0.90] | 89 | 0.47 [0.13, 0.86]* | 92 |
+| Days FWI above own 95th percentile | Days | 0.21 [0.06, 0.42]* | 84 | 0.21 [0.07, 0.44] | 87 | 0.22 [0.05, 0.43]* | 88 |
+| Days ISI above own 95th percentile | Days | 0.18 [0.06, 0.48] | 81 | 0.18 [0.05, 0.45] | 82 | 0.19 [0.03, 0.47] | 78 |
+
+**Table 4.** Province slope differences between series, 1991 to 2025. Difference, median station difference in Theil-Sen slope a season; 95% CI, joint moving-block bootstrap 95% confidence interval; q, false discovery rate within the twelve metrics of each contrast; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.
+
+|  | Version | Input | Net |
+| :--- | :--- | :--- | :--- |
+| Metric | Unit | Difference [95% CI] | q | Difference [95% CI] | q | Difference [95% CI] | q |
+| Mean FWI | Index | 0.01 [0.00, 0.04] | 0.39 | −0.02 [−0.06, 0.00] | 0.39 | −0.01 [−0.03, 0.00] | 0.30 |
+| Seasonal severity rating | Index | 1.36 [0.07, 3.65] | 0.39 | −2.50 [−4.76, −0.60] | 0.17 | −0.62 [−1.54, 0.01] | 0.30 |
+| Peak BUI | Index | 0.13 [−0.07, 0.22] | 0.39 | 0.01 [−0.22, 0.08] | 1.00 | 0.15 [−0.14, 0.20] | 0.56 |
+| Mean ISI | Index | 0.00 [0.00, 0.01] | 0.90 | 0.00 [−0.01, 0.01] | 1.00 | 0.00 [0.00, 0.01] | 0.84 |
+| Mean DMC | Index | 0.03 [−0.03, 0.06] | 0.39 | −0.11 [−0.17, −0.03] | 0.084 | −0.08 [−0.14, −0.02] | 0.19 |
+| Peak DC | Index | 0.19 [−0.17, 0.36] | 0.39 | 0.05 [−0.20, 0.21] | 1.00 | 0.23 [−0.21, 0.43] | 0.41 |
+| Days above FFMC 91 | Days | 0.02 [−0.02, 0.10] | 0.73 | −0.02 [−0.12, 0.03] | 1.00 | 0.02 [−0.07, 0.08] | 0.84 |
+| Days above FWI 19 | Days | 0.09 [0.00, 0.27] | 0.39 | −0.18 [−0.42, −0.04] | 0.27 | −0.10 [−0.20, −0.01] | 0.28 |
+| Days above FWI 30 | Days | 0.07 [0.00, 0.17] | 0.39 | −0.09 [−0.22, 0.00] | 0.39 | 0.00 [−0.05, 0.00] | 1.00 |
+| Days FWI above own 90th percentile | Days | −0.03 [−0.05, 0.04] | 0.39 | 0.01 [−0.11, 0.06] | 1.00 | −0.03 [−0.09, 0.01] | 0.60 |
+| Days FWI above own 95th percentile | Days | 0.00 [−0.02, 0.03] | 0.90 | 0.01 [−0.05, 0.04] | 1.00 | 0.01 [−0.04, 0.03] | 0.84 |
+| Days ISI above own 95th percentile | Days | 0.00 [−0.03, 0.02] | 0.90 | 0.00 [−0.06, 0.05] | 1.00 | 0.00 [−0.05, 0.04] | 0.96 |
+
+**Table 5.** Detectable trends by metric, 1991 to 2025. Observed, median station Theil-Sen slope a season; detectable, median minimum detectable trend a season at 90% power; below detectable, share of station trends smaller than their own detectable trend; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.
+
+| Metric | Observed slope | Detectable trend | Below detectable (%) |
+| :--- | :--- | :--- | :--- |
+| Mean FWI | 0.17 | 0.36 | 93.2 |
+| Seasonal severity rating | 9.89 | 25.48 | 95.1 |
+| Peak BUI | 1.26 | 4.16 | 97.9 |
+| Mean ISI | 0.04 | 0.10 | 88.1 |
+| Mean DMC | 0.49 | 1.44 | 97.2 |
+| Peak DC | 2.94 | 11.84 | 99.8 |
+| Days above FFMC 91 | 0.63 | 1.18 | 91.0 |
+| Days above FWI 19 | 0.75 | 1.72 | 93.7 |
+| Days above FWI 30 | 0.26 | 1.15 | 97.7 |
+| Days FWI above own 90th percentile | 0.47 | 1.40 | 97.0 |
+| Days FWI above own 95th percentile | 0.22 | 1.00 | 99.3 |
+| Days ISI above own 95th percentile | 0.18 | 0.63 | 95.3 |
 
