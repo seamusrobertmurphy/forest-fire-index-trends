@@ -2698,155 +2698,6 @@ if (!file.exists(file.path(derived, "bc-centre-ignition-models.csv"))) {
 }
 ```
 
-```{python}
-#| label: build-ignition-series
-#| output: false
-"""Daily ignition counts for the Okanagan basin, split by cause and by size.
-
-Written 2026-08-15. The outcome series for the third objective. Source is the BC
-Wildfire Service historical incident record,
-``WHSE_LAND_AND_NATURAL_RESOURCE.PROT_HISTORICAL_INCIDENTS_SP``, already clipped
-to Freshwater Atlas watershed group 161 by the study area chunk above and
-stored in the ``ignitions`` layer of ``02.inputs/spatial/study-area.gpkg``. This
-chunk only counts; it retrieves nothing.
-
-Two threats govern the design and neither is repaired here, because neither can
-be. They are made visible instead.
-
-Cause attribution is not stationary. Of the 8,176 incidents in the basin over the
-1980 to 2025 seasons, 3,633 carry no recorded cause, and the unattributed share
-runs from about five per cent in the 1980s to about sixty-eight per cent in the
-2000s. A lightning caused count that falls after 2000 may therefore be recording
-a change in how cause was coded rather than a change in ignition. Three response
-series are written for that reason: lightning, person, and all causes together.
-The all-cause series cannot be affected by cause coding at all, so it is the one
-that carries the weight when the three disagree.
-
-Reporting of small fires is not stationary either. Detection improved over the
-record, so an apparent rise in ignitions per unit danger is confounded with it.
-The control is a minimum size, and the threshold cannot be chosen by looking at
-the count series, since that is the outcome. Counts are therefore written at
-three fixed sizes, no size limit, one hectare and four hectares, and every
-result that uses them is reported at all three. A conclusion that survives only
-at one threshold is reported as not surviving.
-
-Writes ``02.inputs/derived/ignitions-daily.csv``, one row per basin-day within
-the observed fire season window, and ``02.inputs/derived/ignition-attribution.csv``,
-the decade by decade cause attribution table that documents the first threat.
-"""
-
-from __future__ import annotations
-
-import os
-
-import geopandas as gpd
-import numpy as np
-import pandas as pd
-
-ROOT = os.path.abspath("..")
-
-FIRST_YEAR, LAST_YEAR = 1980, 2025
-SIZE_THRESHOLDS = [0.0, 1.0, 4.0]
-
-
-def main() -> None:
-    # BC Wildfire Fire Incident Locations, Historical, https://catalogue.data.gov.bc.ca/dataset/bc-wildfire-fire-incident-locations-historical
-    gpkg = os.path.join(ROOT, "02.inputs", "spatial", "study-area.gpkg")
-    ig = gpd.read_file(gpkg, layer="ignitions")
-
-    ig["ignition_date"] = pd.to_datetime(ig["IGNITION_DATE"], errors="coerce")
-    ig["size_ha"] = pd.to_numeric(ig["CURRENT_SIZE"], errors="coerce")
-    ig["cause"] = ig["FIRE_CAUSE"].fillna("Unknown").astype(str).str.strip()
-
-    # Completeness, before anything is dropped. This is the table that decides
-    # what the daily series can be asked. Of the 8,176 incidents in the basin,
-    # a substantial minority carry no ignition date at all and so cannot be
-    # placed on any day, and the missing date and the missing cause are largely
-    # the same records. Both concentrate in the recent decades, which is the
-    # opposite of the direction one would guess.
-    comp = ig.groupby(ig["FIRE_YEAR"].astype(int)).agg(
-        n_incidents=("FIRE_NUMBER", "size"),
-        n_dated=("ignition_date", lambda s: int(s.notna().sum())),
-        n_caused=("cause", lambda s: int((s != "Unknown").sum())),
-        n_sized=("size_ha", lambda s: int(s.notna().sum())),
-    )
-    comp["pct_dated"] = (100 * comp.n_dated / comp.n_incidents).round(1)
-    comp["pct_caused"] = (100 * comp.n_caused / comp.n_incidents).round(1)
-    comp.index.name = "year"
-    comp.to_csv(os.path.join(ROOT, "02.inputs", "derived", "ignition-completeness.csv"))
-
-    undated = int(ig["ignition_date"].isna().sum())
-    undated_unknown = int(
-        (ig["ignition_date"].isna() & (ig["cause"] == "Unknown")).sum()
-    )
-
-    # A handful of records carry an ignition date in a different season from the
-    # fire year they are filed under. The date is the event; the year is the file.
-    ig = ig[ig["ignition_date"].notna()].copy()
-    ig["year"] = ig["ignition_date"].dt.year
-    ig = ig[(ig.year >= FIRST_YEAR) & (ig.year <= LAST_YEAR)].copy()
-    ig["date"] = ig["ignition_date"].dt.normalize()
-
-    # The attribution table that documents the cause coding threat.
-    ig["decade"] = (ig["year"] // 10) * 10
-    att = (
-        ig.pivot_table(index="decade", columns="cause", values="FIRE_NUMBER",
-                       aggfunc="count", fill_value=0)
-        .assign(total=lambda t: t.sum(axis=1))
-    )
-    for c in ("Lightning", "Person", "Unknown"):
-        if c in att.columns:
-            att[f"pct_{c.lower()}"] = (100 * att[c] / att["total"]).round(1)
-    att.to_csv(os.path.join(ROOT, "02.inputs", "derived", "ignition-attribution.csv"))
-
-    # Daily counts on a complete calendar, so that zero days are zeros and not
-    # absences. Restricting to the fire season window is left to the analysis,
-    # which does it with the weather derived season, not with a fixed calendar.
-    calendar = pd.date_range(f"{FIRST_YEAR}-01-01", f"{LAST_YEAR}-12-31", freq="D")
-    out = pd.DataFrame({"date": calendar})
-
-    for thr in SIZE_THRESHOLDS:
-        sub = ig[ig["size_ha"].fillna(0.0) >= thr] if thr > 0 else ig
-        tag = "all" if thr == 0 else f"ge{int(thr)}ha"
-        for cause, label in [("Lightning", "lightning"), ("Person", "person"), (None, "total")]:
-            s = sub if cause is None else sub[sub["cause"] == cause]
-            counts = s.groupby("date").size()
-            out[f"n_{label}_{tag}"] = out["date"].map(counts).fillna(0).astype(int)
-
-    out["year"] = out["date"].dt.year
-    out["doy"] = out["date"].dt.dayofyear
-    dest = os.path.join(ROOT, "02.inputs", "derived", "ignitions-daily.csv")
-    out.to_csv(dest, index=False)
-
-    print(f"Incidents with no ignition date: {undated:,}, of which "
-          f"{undated_unknown:,} also carry no cause")
-    print(f"Ignitions in window: {len(ig):,}")
-    print(f"Size recorded for {ig['size_ha'].notna().sum():,}; "
-          f"at least 1 ha {int((ig['size_ha'] >= 1).sum()):,}; "
-          f"at least 4 ha {int((ig['size_ha'] >= 4).sum()):,}")
-    print("\nCause attribution by decade (per cent):")
-    print(att.filter(like="pct_").to_string())
-    print(f"\nWrote {dest} with {len(out):,} basin-days")
-
-
-if not os.path.exists(os.path.join(ROOT, "02.inputs", "derived", "ignitions-daily.csv")):
-    main()
-```
-
-```{r}
-#| label: record-extent
-#| output: false
-# The record's extent is read here, before it is described anywhere, so that no
-# sentence in this document states a period the data do not cover.
-cover <- read.csv(file.path(derived, "fwi-station-season-coverage.csv"),
-                  stringsAsFactors = FALSE)
-kept <- subset(cover, status == "kept")
-n_kept <- nrow(kept)
-n_stations_kept <- length(unique(kept$station_name))
-yr_first <- min(kept$year); yr_last <- max(kept$year)
-n_seasons <- length(unique(kept$year))
-```
-
 {{< pagebreak >}}
 
 # Introduction {#sec-intro}
@@ -3104,7 +2955,7 @@ Absolute thresholds applied unchanged to all three series. A Fine Fuel Moisture 
 
 Relative thresholds followed @zhang2011indices. They were the 90th and 95th percentiles of each series' own Fire Weather Index distribution, and the 95th percentile of its Initial Spread Index distribution. The last was the fire weather day threshold of @richardson2022global applied to the spread index. Each was set at each station over the 1991 to 2020 reference period. Inside that period, the mean count above the 90th percentile was near ten per cent of days in every series by construction. Only the trend of a relative count therefore said anything about the version.
 
-Counts above the relative thresholds in base-period seasons were estimated by the bootstrap of @zhang2005percentile, adapted from a daily to a seasonal threshold. For each base season, the threshold was re-estimated with that season removed and each other base season duplicated in turn in its place. The count was the mean over those replacements. The last `r yr_last - 2020` seasons used the threshold from the whole base period.
+Counts above the relative thresholds in base-period seasons were estimated by the bootstrap of @zhang2005percentile, adapted from a daily to a seasonal threshold. For each base season, the threshold was re-estimated with that season removed and each other base season duplicated in turn in its place. The count was the mean over those replacements. The last `r max(bc_kept$year) - 2020` seasons used the threshold from the whole base period.
 
 Two further quantities were computed only under FWI2025, the hour of peak burning conditions and the number of hours a day the burning window stayed open. Both came from the daily summaries the report offered "as examples and starting points" [@cffdg2025fwi2025, p. 27]. The hour of peak burning conditions was the hour of the highest smoothed Initial Spread Index. On days whose highest Fine Fuel Moisture Code stayed below 85, the hour of peak burning conditions was set to 17:00 local standard time. The window opened when the smoothed Initial Spread Index first reached a threshold "equal to or greater than five, which corresponds to spreading surface fires" [@cffdg2025fwi2025, p. 28]. The window closed when the index last fell below that threshold. The report judged that the length of the window "might be useful for understanding the impacts of non-standard conditions" [@cffdg2025fwi2025, p. 28].
 
@@ -3178,7 +3029,7 @@ Three response series were modelled in each fire centre, lightning, person-cause
 
 ### Trends
 
-Trends were estimated with the Theil-Sen slope [@sen1968slope] and tested with the Mann-Kendall test [@mann1945nonparametric] at each station, over its kept seasons from `r yr_first` to `r yr_last`. Both were computed on the actual season years, so that a gap was kept as a gap. A station entered the trend tests only with at least 15 kept seasons.
+Trends were estimated with the Theil-Sen slope [@sen1968slope] and tested with the Mann-Kendall test [@mann1945nonparametric] at each station, over its kept seasons from `r min(bc_kept$year)` to `r max(bc_kept$year)`. Both were computed on the actual season years, so that a gap was kept as a gap. A station entered the trend tests only with at least 15 kept seasons.
 
 Significance was assessed under the variance correction of @hamed1998mmk for serial correlation, without which the test rejected too often on trendless series [@yue2002autocorrelation; @bayazit2007prewhiten]. The correction multiplied the variance of the test statistic by the ratio of the nominal to the effective sample size. The effective sample size was the number of independent seasons the correlated record was worth. The ratio could exceed one, which raised the variance, or fall below one, which lowered it. The correction counted lags in observations rather than years, so across a gap left by the coverage rule it was understated. A q value was the p value after correction for multiple testing.
 
@@ -3186,7 +3037,7 @@ Within each station's twelve metrics in each series, p values were corrected by 
 
 ### Slope Differences
 
-The difference between the Theil-Sen slopes of two series was tested by a moving-block bootstrap, because the three series were mutually dependent and serially correlated [@kunsch1989bootstrap; @politis1994stationary]. The difference was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. Each of the 4,000 replicates drew blocks of consecutive seasons with replacement and recomputed both slopes on the same resampled seasons, keeping the pairing between series [@wilks1997resampling]. Each resampled season kept its own year, here and in the slope interval. The difference test drew twice the replicates of the slope interval, because its p value was read from the tail of the resampled distribution and then corrected for false discovery. Blocks were `r paste(sort(unique(vapply(as.integer(table(kept$station_name)[table(kept$station_name) >= 15]), block_length, integer(1)))), collapse = ' or ')` seasons long for station records of `r min(table(kept$station_name)[table(kept$station_name) >= 15])` to `r max(table(kept$station_name))` seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. The interval on the difference was the percentile interval. The two-sided p value followed the first guideline of @hall1991guidelines and was corrected for false discovery rate within the twelve metrics of one contrast at one station. The resampled differences were centred on the observed difference, and p was the share of them at least as far from it as the observed difference was from zero.
+The difference between the Theil-Sen slopes of two series was tested by a moving-block bootstrap, because the three series were mutually dependent and serially correlated [@kunsch1989bootstrap; @politis1994stationary]. The difference was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. Each of the 4,000 replicates drew blocks of consecutive seasons with replacement and recomputed both slopes on the same resampled seasons, keeping the pairing between series [@wilks1997resampling]. Each resampled season kept its own year, here and in the slope interval. The difference test drew twice the replicates of the slope interval, because its p value was read from the tail of the resampled distribution and then corrected for false discovery. Blocks were `r paste(sort(unique(vapply(as.integer(bc_seasons_each), block_length, integer(1)))), collapse = ' or ')` seasons long for station records of `r min(bc_seasons_each)` to `r max(bc_seasons_each)` seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. The interval on the difference was the percentile interval. The two-sided p value followed the first guideline of @hall1991guidelines and was corrected for false discovery rate within the twelve metrics of one contrast at one station. The resampled differences were centred on the observed difference, and p was the share of them at least as far from it as the observed difference was from zero.
 
 ### Fire Centres
 
@@ -3435,7 +3286,7 @@ par(op)
 #| fig-width: 6.5
 #| fig-height: 4.4
 #| fig-dpi: 300
-#| fig-cap: "Ten days of the hourly Fine Fuel Moisture Code at Penticton RS in August 2003, under FWI2025. One line was driven by the observed hourly weather and the other by the 13:00 observation alone. Both lines were FWI2025 on the same days, and they differed only in the weather input. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value."
+#| fig-cap: "Ten days of the hourly Fine Fuel Moisture Code at Penticton RS, Kamloops Fire Centre, in August 2003, under FWI2025. One line was driven by the observed hourly weather and the other by the 13:00 observation alone. Both lines were FWI2025 on the same days, and they differed only in the weather input. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value."
 # One colour per series, shared by every figure that follows.
 cols <- c(s1 = "#1B4F72", s2 = "#B7950B", s3 = "#943126")
 ex <- read.csv(file.path(derived, "example-season-hourly.csv"),
@@ -4079,7 +3930,7 @@ This research did not receive any specific grant from funding agencies in the pu
 
 # Data Availability {.unnumbered}
 
-The hourly fire weather observations are public at the BC Wildfire Service Weather Data Mart [@bcws2026datamart]. The incident record, the station locations and the basin boundary are public at the BC Data Catalogue [@bcws2026incidents; @bcws2026stations; @geobc2026fwagroups], all under the licences stated at those sources. The FWI2025 calculation used the Canadian Forest Service reference implementation [@nrcan2026cffdrsng] unmodified. The derived tables, the FWI1987 implementation, the retrieval and analysis code, and the source of this document, from which every number in it is computed, are deposited at Zenodo [@murphy2026zenodo]. The hourly record was retrieved from the BC Wildfire Service Weather Data Mart, whose File Transfer Protocol server the Service states "will be reaching the end of it's lifespan by January 2027" [@bcws2026datamart]. The hourly record and the station locations are published under the licence "Access Only" [@bcws2026stations], which does not allow redistribution without the Province's written permission, so neither is deposited.
+The hourly fire weather observations are public at the BC Wildfire Service Weather Data Mart [@bcws2026datamart]. The incident record, the station locations and the fire centre boundaries are public at the BC Data Catalogue [@bcws2026incidents; @bcws2026stations; @bcws2026firecentres], all under the licences stated at those sources. The FWI2025 calculation used the Canadian Forest Service reference implementation [@nrcan2026cffdrsng] unmodified. The derived tables, the FWI1987 implementation, the retrieval and analysis code, and the source of this document, from which every number in it is computed, are deposited at Zenodo [@murphy2026zenodo]. The hourly record was retrieved from the BC Wildfire Service Weather Data Mart, whose File Transfer Protocol server the Service states "will be reaching the end of it's lifespan by January 2027" [@bcws2026datamart]. The hourly record, the station locations and the fire centre boundaries are published under the licence "Access Only" [@bcws2026stations; @bcws2026firecentres], which does not allow redistribution without the Province's written permission, so none is deposited.
 
 # Conflicts of Interest {.unnumbered}
 
@@ -4399,6 +4250,9 @@ def quotation_pairs() -> list[tuple[str, str]]:
     prose = re.sub(r"^---\n.*?\n---\n", "", prose, count=1, flags=re.S)
     # Inline R expressions are code, not quotation.
     prose = re.sub(r"`r [^`]*`", "N", prose)
+    # An attribute block, such as {#tbl-expectations tbl-align="left"}, is markup,
+    # not quotation. Until 2026-12-14 its quote marks paired with the next quotation.
+    prose = re.sub(r"\{[#.][^}\n]*\}", "", prose)
     # Quotations from the 2025 report are recorded here against the report's own
     # text as well, so that quotations added after verify_quotations.py was written
     # are not left unchecked.

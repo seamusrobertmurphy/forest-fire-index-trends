@@ -18,7 +18,7 @@ In 2025, Canada revised the equations and weather input of its Fire Weather Inde
 
 ![fig-trigger-days](03.outputs/figures/mfig-fig-trigger-days-1.png)
 
-**Figure 3.** Ten days of the hourly Fine Fuel Moisture Code at Penticton RS in August 2003, under FWI2025. One line was driven by the observed hourly weather and the other by the 13:00 observation alone. Both lines were FWI2025 on the same days, and they differed only in the weather input. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value.
+**Figure 3.** Ten days of the hourly Fine Fuel Moisture Code at Penticton RS, Kamloops Fire Centre, in August 2003, under FWI2025. One line was driven by the observed hourly weather and the other by the 13:00 observation alone. Both lines were FWI2025 on the same days, and they differed only in the weather input. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value.
 
 ![fig-mechanism](03.outputs/figures/mfig-fig-mechanism-1.png)
 
