@@ -5,7 +5,6 @@ keywords:
   - Forest Fire Weather Index System
   - fire occurrence and ignition
   - British Columbia
-  - Okanagan
   - fire danger rating
   - trend detection
 abstract: |
