@@ -1,0 +1,24 @@
+---
+format:
+  docx:
+    reference-doc: ../04.references/style-letter.docx
+engine: knitr
+---
+
+`r format(Sys.Date(), "%d %B %Y")`
+
+The Editors, Ecological Modelling
+
+Dear Editors,
+
+I submit "Fire weather index trends across British Columbia's six fire centres under the 2025 Canadian Forest Fire Danger Rating System" as an original research paper.
+
+In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends, and the fixed index values at which agencies rated danger high or extreme, had been computed under earlier versions. No study had tested whether the revision changed those trends. This study computed three daily series from hourly records at 190 stations in the six fire centres of British Columbia over 1991 to 2025. No slope difference between series passed false discovery rate correction. Instead, the 2025 version added 8.2 days a season above a Fire Weather Index of 19 on the 13:00 observation, and hourly weather removed 12.0. Trends could therefore be compared between versions, but counts of days above a fixed index value could not.
+
+Models published in Ecological Modelling took the System's outputs as inputs. The Canadian Model for Peatlands predicted water table depth from the Drought Code (Bona et al., 2020). A national wildfire emissions module took three of the System's components at their summer 95th percentiles (Smyth et al., 2026). A model calibrated on such values and then run on the revised System would meet the level shift this study reports. The journal welcomes "innovative applications of existing models", and this study applied two versions of one existing model to the same record. The journal also co-published the joint special issue on good modelling practice (Jakeman et al., 2024, p. 2), which the Discussion draws on.
+
+The manuscript has four figures and five tables, with one supplementary file. It is original, unpublished and not under consideration elsewhere. I am the sole author, have no competing interests and received no funding. The derived tables and code are deposited at Zenodo, https://doi.org/10.5281/zenodo.24208026.
+
+Yours sincerely,
+
+Seamus Murphy, MSc, PhD
