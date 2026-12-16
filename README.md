@@ -56,36 +56,36 @@ In 2025, Canada revised the equations and weather input of its Fire Weather Inde
 |  | FWI1987 on the 13:00 observation | FWI2025 on the 13:00 observation | FWI2025 on hourly weather |
 | :--- | :--- | :--- | :--- |
 | Metric | Unit | Slope [95% CI] | Positive (%) | Slope [95% CI] | Positive (%) | Slope [95% CI] | Positive (%) |
-| Mean FWI | Index | 0.17 [0.06, 0.28]* | 93 | 0.18 [0.06, 0.31]* | 93 | 0.16 [0.05, 0.26]* | 93 |
-| Seasonal severity rating | Index | 9.43 [3.37, 16.35]* | 95 | 12.04 [3.84, 20.33]* | 94 | 8.56 [2.63, 15.23]* | 92 |
-| Peak BUI | Index | 1.19 [0.33, 1.92]* | 92 | 1.36 [0.25, 2.18]* | 92 | 1.23 [0.27, 2.05]* | 90 |
-| Mean ISI | Index | 0.05 [0.01, 0.09]* | 90 | 0.04 [0.01, 0.10] | 87 | 0.04 [0.01, 0.09] | 89 |
-| Mean DMC | Index | 0.52 [0.16, 0.75]* | 96 | 0.54 [0.13, 0.79]* | 95 | 0.40 [0.09, 0.62]* | 94 |
-| Peak DC | Index | 2.84 [−0.33, 4.67] | 76 | 3.05 [−0.42, 4.94] | 76 | 2.91 [−0.47, 4.94] | 76 |
-| Days above FFMC 91 | Days | 0.63 [0.17, 1.00]* | 94 | 0.62 [0.20, 1.05]* | 93 | 0.64 [0.15, 1.02]* | 93 |
-| Days above FWI 19 | Days | 0.76 [0.25, 1.30]* | 91 | 0.81 [0.29, 1.53]* | 90 | 0.62 [0.21, 1.12]* | 89 |
-| Days above FWI 30 | Days | 0.25 [0.00, 0.46] | 70 | 0.33 [0.03, 0.68] | 77 | 0.19 [0.00, 0.44] | 70 |
-| Days FWI above own 90th percentile | Days | 0.48 [0.18, 0.90]* | 93 | 0.45 [0.15, 0.90] | 89 | 0.47 [0.13, 0.86]* | 92 |
-| Days FWI above own 95th percentile | Days | 0.21 [0.06, 0.42]* | 84 | 0.21 [0.07, 0.44] | 87 | 0.22 [0.05, 0.43]* | 88 |
-| Days ISI above own 95th percentile | Days | 0.18 [0.06, 0.48] | 81 | 0.18 [0.05, 0.45] | 82 | 0.19 [0.03, 0.47] | 78 |
+| Mean FWI | Index | 0.17 [0.06 ± 0.28]* | 93 | 0.18 [0.06 ± 0.31]* | 93 | 0.16 [0.05 ± 0.26]* | 93 |
+| Seasonal severity rating | Index | 9.43 [3.37 ± 16.35]* | 95 | 12.04 [3.84 ± 20.33]* | 94 | 8.56 [2.63 ± 15.23]* | 92 |
+| Peak BUI | Index | 1.19 [0.33 ± 1.92]* | 92 | 1.36 [0.25 ± 2.18]* | 92 | 1.23 [0.27 ± 2.05]* | 90 |
+| Mean ISI | Index | 0.05 [0.01 ± 0.09]* | 90 | 0.04 [0.01 ± 0.10] | 87 | 0.04 [0.01 ± 0.09] | 89 |
+| Mean DMC | Index | 0.52 [0.16 ± 0.75]* | 96 | 0.54 [0.13 ± 0.79]* | 95 | 0.40 [0.09 ± 0.62]* | 94 |
+| Peak DC | Index | 2.84 [−0.33 ± 4.67] | 76 | 3.05 [−0.42 ± 4.94] | 76 | 2.91 [−0.47 ± 4.94] | 76 |
+| Days above FFMC 91 | Days | 0.63 [0.17 ± 1.00]* | 94 | 0.62 [0.20 ± 1.05]* | 93 | 0.64 [0.15 ± 1.02]* | 93 |
+| Days above FWI 19 | Days | 0.76 [0.25 ± 1.30]* | 91 | 0.81 [0.29 ± 1.53]* | 90 | 0.62 [0.21 ± 1.12]* | 89 |
+| Days above FWI 30 | Days | 0.25 [0.00 ± 0.46] | 70 | 0.33 [0.03 ± 0.68] | 77 | 0.19 [0.00 ± 0.44] | 70 |
+| Days FWI above own 90th percentile | Days | 0.48 [0.18 ± 0.90]* | 93 | 0.45 [0.15 ± 0.90] | 89 | 0.47 [0.13 ± 0.86]* | 92 |
+| Days FWI above own 95th percentile | Days | 0.21 [0.06 ± 0.42]* | 84 | 0.21 [0.07 ± 0.44] | 87 | 0.22 [0.05 ± 0.43]* | 88 |
+| Days ISI above own 95th percentile | Days | 0.18 [0.06 ± 0.48] | 81 | 0.18 [0.05 ± 0.45] | 82 | 0.19 [0.03 ± 0.47] | 78 |
 
 **Table 4.** Province slope differences between series, 1991 to 2025. Difference, median station difference in Theil-Sen slope a season; 95% CI, joint moving-block bootstrap 95% confidence interval; q, false discovery rate within the twelve metrics of each contrast; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.
 
 |  | Version | Input | Net |
 | :--- | :--- | :--- | :--- |
 | Metric | Unit | Difference [95% CI] | q | Difference [95% CI] | q | Difference [95% CI] | q |
-| Mean FWI | Index | 0.01 [0.00, 0.04] | 0.39 | −0.02 [−0.06, 0.00] | 0.39 | −0.01 [−0.03, 0.00] | 0.30 |
-| Seasonal severity rating | Index | 1.36 [0.07, 3.65] | 0.39 | −2.50 [−4.76, −0.60] | 0.17 | −0.62 [−1.54, 0.01] | 0.30 |
-| Peak BUI | Index | 0.13 [−0.07, 0.22] | 0.39 | 0.01 [−0.22, 0.08] | 1.00 | 0.15 [−0.14, 0.20] | 0.56 |
-| Mean ISI | Index | 0.00 [0.00, 0.01] | 0.90 | 0.00 [−0.01, 0.01] | 1.00 | 0.00 [0.00, 0.01] | 0.84 |
-| Mean DMC | Index | 0.03 [−0.03, 0.06] | 0.39 | −0.11 [−0.17, −0.03] | 0.084 | −0.08 [−0.14, −0.02] | 0.19 |
-| Peak DC | Index | 0.19 [−0.17, 0.36] | 0.39 | 0.05 [−0.20, 0.21] | 1.00 | 0.23 [−0.21, 0.43] | 0.41 |
-| Days above FFMC 91 | Days | 0.02 [−0.02, 0.10] | 0.73 | −0.02 [−0.12, 0.03] | 1.00 | 0.02 [−0.07, 0.08] | 0.84 |
-| Days above FWI 19 | Days | 0.09 [0.00, 0.27] | 0.39 | −0.18 [−0.42, −0.04] | 0.27 | −0.10 [−0.20, −0.01] | 0.28 |
-| Days above FWI 30 | Days | 0.07 [0.00, 0.17] | 0.39 | −0.09 [−0.22, 0.00] | 0.39 | 0.00 [−0.05, 0.00] | 1.00 |
-| Days FWI above own 90th percentile | Days | −0.03 [−0.05, 0.04] | 0.39 | 0.01 [−0.11, 0.06] | 1.00 | −0.03 [−0.09, 0.01] | 0.60 |
-| Days FWI above own 95th percentile | Days | 0.00 [−0.02, 0.03] | 0.90 | 0.01 [−0.05, 0.04] | 1.00 | 0.01 [−0.04, 0.03] | 0.84 |
-| Days ISI above own 95th percentile | Days | 0.00 [−0.03, 0.02] | 0.90 | 0.00 [−0.06, 0.05] | 1.00 | 0.00 [−0.05, 0.04] | 0.96 |
+| Mean FWI | Index | 0.01 [0.00 ± 0.04] | 0.39 | −0.02 [−0.06 ± 0.00] | 0.39 | −0.01 [−0.03 ± 0.00] | 0.30 |
+| Seasonal severity rating | Index | 1.36 [0.07 ± 3.65] | 0.39 | −2.50 [−4.76 ± −0.60] | 0.17 | −0.62 [−1.54 ± 0.01] | 0.30 |
+| Peak BUI | Index | 0.13 [−0.07 ± 0.22] | 0.39 | 0.01 [−0.22 ± 0.08] | 1.00 | 0.15 [−0.14 ± 0.20] | 0.56 |
+| Mean ISI | Index | 0.00 [0.00 ± 0.01] | 0.90 | 0.00 [−0.01 ± 0.01] | 1.00 | 0.00 [0.00 ± 0.01] | 0.84 |
+| Mean DMC | Index | 0.03 [−0.03 ± 0.06] | 0.39 | −0.11 [−0.17 ± −0.03] | 0.084 | −0.08 [−0.14 ± −0.02] | 0.19 |
+| Peak DC | Index | 0.19 [−0.17 ± 0.36] | 0.39 | 0.05 [−0.20 ± 0.21] | 1.00 | 0.23 [−0.21 ± 0.43] | 0.41 |
+| Days above FFMC 91 | Days | 0.02 [−0.02 ± 0.10] | 0.73 | −0.02 [−0.12 ± 0.03] | 1.00 | 0.02 [−0.07 ± 0.08] | 0.84 |
+| Days above FWI 19 | Days | 0.09 [0.00 ± 0.27] | 0.39 | −0.18 [−0.42 ± −0.04] | 0.27 | −0.10 [−0.20 ± −0.01] | 0.28 |
+| Days above FWI 30 | Days | 0.07 [0.00 ± 0.17] | 0.39 | −0.09 [−0.22 ± 0.00] | 0.39 | 0.00 [−0.05 ± 0.00] | 1.00 |
+| Days FWI above own 90th percentile | Days | −0.03 [−0.05 ± 0.04] | 0.39 | 0.01 [−0.11 ± 0.06] | 1.00 | −0.03 [−0.09 ± 0.01] | 0.60 |
+| Days FWI above own 95th percentile | Days | 0.00 [−0.02 ± 0.03] | 0.90 | 0.01 [−0.05 ± 0.04] | 1.00 | 0.01 [−0.04 ± 0.03] | 0.84 |
+| Days ISI above own 95th percentile | Days | 0.00 [−0.03 ± 0.02] | 0.90 | 0.00 [−0.06 ± 0.05] | 1.00 | 0.00 [−0.05 ± 0.04] | 0.96 |
 
 **Table 5.** Detectable trends by metric, 1991 to 2025. Observed, median station Theil-Sen slope a season; detectable, median minimum detectable trend a season at 90% power; below detectable, share of station trends smaller than their own detectable trend; BUI, Buildup Index; DC, Drought Code; DMC, Duff Moisture Code; FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; ISI, Initial Spread Index.
 

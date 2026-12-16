@@ -3088,7 +3088,7 @@ bc_rows <- function(kind, s, m) bc_cs[bc_cs$group != BC & bc_cs$kind == kind &
 # Number formats. Negative values take a true minus sign. A q value below 0.1 takes
 # three decimals and one above takes two, as p values take three.
 bc_n <- function(x, d = 2) sub("^-", "−", formatC(x, format = "f", digits = d))
-bc_ci <- function(r, d = 2) paste0("95% CI [", bc_n(r$lower, d), ", ", bc_n(r$upper, d), "]")
+bc_ci <- function(r, d = 2) paste0("95% CI [", bc_n(r$lower, d), " ± ", bc_n(r$upper, d), "]")
 bc_p <- function(p) if (p < 0.001) "*p* < 0.001" else paste("*p* =", formatC(p, format = "f", digits = 3))
 bc_qtxt <- function(q) paste("*q* =", formatC(q, format = "f", digits = if (q < 0.1) 3 else 2))
 bc_iqr <- function(v, d = 2) {
@@ -3200,7 +3200,7 @@ if (any(bc_im$coef <= 0) || any(bc_im$p >= 0.001))
 bc_rr <- function(r, pick) {
   d <- bc_im[bc_im$response == r & bc_im$series == "s3", ]
   d <- d[pick(d$coef) == d$coef, ][1, ]
-  sprintf("%.2f in %s (95%% CI [%.2f, %.2f])", exp(10 * d$coef), sub(" Fire Centre", "", d$fire_centre),
+  sprintf("%.2f in %s (95%% CI [%.2f ± %.2f])", exp(10 * d$coef), sub(" Fire Centre", "", d$fire_centre),
           exp(10 * d$lower), exp(10 * d$upper))
 }
 bc_sk <- bc_im[!is.na(bc_im$loso_loglik), ]
@@ -3366,7 +3366,7 @@ for (s in c("s1", "s2", "s3")) {
   d <- d[match(METRICS$col, d$metric), ]
   if (any(is.na(d$median))) stop("a province trend is missing for ", s)
   # Rounded and added to zero first, so a small negative value prints as 0.00.
-  bc_tt_out[[paste0(s, "_slope")]] <- gsub("-", "−", sprintf("%.2f [%.2f, %.2f]%s",
+  bc_tt_out[[paste0(s, "_slope")]] <- gsub("-", "−", sprintf("%.2f [%.2f ± %.2f]%s",
     round(d$median, 2) + 0, round(d$lower, 2) + 0, round(d$upper, 2) + 0, bc_star(d$q)))
   bc_tt_out[[paste0(s, "_pos")]] <- sprintf("%.0f", 100 * d$share_positive)
 }
@@ -3443,7 +3443,7 @@ for (k in c("version", "input", "migration")) {
   d <- bc_sd[bc_sd$series_or_contrast == k, ]
   d <- d[match(METRICS$col, d$metric), ]
   if (any(is.na(d$median))) stop("a province slope difference is missing for ", k)
-  bc_sd_out[[paste0(k, "_d")]] <- gsub("-", "−", sprintf("%.2f [%.2f, %.2f]",
+  bc_sd_out[[paste0(k, "_d")]] <- gsub("-", "−", sprintf("%.2f [%.2f ± %.2f]",
     round(d$median, 2) + 0, round(d$lower, 2) + 0, round(d$upper, 2) + 0))
   bc_sd_out[[paste0(k, "_q")]] <- ifelse(d$q < 0.1, sprintf("%.3f", d$q), sprintf("%.2f", d$q))
 }
@@ -3721,7 +3721,7 @@ if (all(have)) {
 #| output: false
 # Tables S1 and S2, the fire centre numbers behind Figures 3 and 5.
 bc_fc_sum <- read.csv(file.path(derived, "bc-centre-summary.csv"), stringsAsFactors = FALSE)
-bc_fc_cell <- function(d, digits) gsub("-", "−", sprintf(paste0("%.", digits, "f [%.", digits, "f, %.", digits, "f]%s"),
+bc_fc_cell <- function(d, digits) gsub("-", "−", sprintf(paste0("%.", digits, "f [%.", digits, "f ± %.", digits, "f]%s"),
   round(d$median, digits) + 0, round(d$lower, digits) + 0, round(d$upper, digits) + 0, bc_star(d$q)))
 bc_fc_names <- sort(setdiff(unique(bc_fc_sum$group), "British Columbia"))
 bc_fc_lab <- setNames(sub("^Days (\\w+) > (\\d+)$", "Days above \\1 \\2", METRICS$label), METRICS$col)
@@ -3818,7 +3818,7 @@ bc_s3 <- do.call(rbind, lapply(sort(unique(bc_im$fire_centre)), function(g) {
     d <- bc_im[bc_im$fire_centre == g & bc_im$series == s, ]
     d <- d[match(names(bc_s3_resp), d$response), ]
     if (any(is.na(d$coef))) stop("an ignition model is missing for ", g, " ", s)
-    out[[unname(SERIES_PROSE[s])]] <- sprintf("%.2f [%.2f, %.2f]", exp(10 * d$coef), exp(10 * d$lower), exp(10 * d$upper))
+    out[[unname(SERIES_PROSE[s])]] <- sprintf("%.2f [%.2f ± %.2f]", exp(10 * d$coef), exp(10 * d$lower), exp(10 * d$upper))
   }
   out
 }))
