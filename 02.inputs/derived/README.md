@@ -234,15 +234,6 @@ Written by `05.scripts/build_seasonal_metrics.py`. Basin mean daily danger, aver
 a fixed set of stations rather than whichever reported that day, so the basin value cannot
 jump when a station joins or leaves. Input to the ignition models.
 
-### ignitions-daily.csv, ignition-completeness.csv, ignition-attribution.csv
-
-Written by `05.scripts/build_ignition_series.py` from the `ignitions` layer of the study
-area package. Daily counts on a complete calendar so that a day with no fire is a zero and
-not an absence, split by cause (lightning, person, all) and by minimum size (none, 1 ha,
-4 ha). The two companion tables document why the counts must be read carefully: roughly a
-quarter of incidents carry no ignition date at all and cannot be placed on a day, and both
-dating and cause attribution fall sharply after 2000.
-
 ### reference-verification.csv
 
 Written by `05.scripts/verify_references.py`. One row per candidate citation, recording
