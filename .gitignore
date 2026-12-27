@@ -102,3 +102,7 @@ dev_key
 05.tasks/
 scripts/
 tasks/
+
+# The Zenodo deposit zip of 2026-12-16, 112 MB, over the 100 MB limit; it lives on the drive and on Zenodo.
+01.manuscript/derived.zip
+__pycache__/

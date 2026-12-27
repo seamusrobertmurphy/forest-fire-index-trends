@@ -20,7 +20,8 @@ Three abstracts quoted in the Discussion are saved as `wastl2013large.txt`,
 `rodrigues2020identifying.txt` and `wastl2012climate.txt`, copied on 2026-11-05 from the
 NASA ADS records of the second-pass search, because CrossRef and OpenAlex return no
 abstract for those papers and the quotation checker reads a saved text when it finds one.
-Each file's first line says it is the abstract and not the full text.
+Each file's first line says it is the abstract and not the full text. From 2026-12-26 the
+manuscript cites none of the three, and the files are kept only as the record of that search.
 
 | File | Identity (verified against the PDF and the repository record) | Status |
 |---|---|---|
