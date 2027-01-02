@@ -1,0 +1,33 @@
+---
+format:
+  docx:
+    reference-doc: ../04.references/style-letter.docx
+engine: knitr
+---
+
+Dr Seamus Murphy\
+ORCID 0000-0002-1792-0351\
+seamusrobertmurphy@gmail.com
+
+`r trimws(format(Sys.Date(), "%e %B %Y"))`
+
+The Editors\
+Ecological Modelling
+
+**Submission of an Original Research Paper**
+
+Dear Editors,
+
+Please consider the enclosed manuscript, "The 2025 revision of the Canadian Forest Fire Danger Rating System preserved the direction of fire weather trends across British Columbia", for publication in Ecological Modelling as an Original Research Paper.
+
+In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends, and the absolute index values at which agencies rated danger high or extreme, were based on earlier versions. No published study had tested whether the revision changed those trends. This study computed three daily series from hourly records at 190 stations in the six fire centres of British Columbia over 1991 to 2025. All twelve province trends were upward under both versions. The 2025 version added 8.2 days a season above a Fire Weather Index of 19 on the 13:00 observation, and hourly weather removed 12.0. The 2025 version also steepened that count's trend by 0.10 days a season, and hourly weather flattened it by 0.22. Counts of days above absolute index values, and two of their trends, differed between versions.
+
+Models published in Ecological Modelling took the System's outputs as inputs. The Canadian Model for Peatlands predicted water table depth from the Drought Code (Bona et al., 2020). A national wildfire emissions module took three of the System's components at their summer 95th percentiles (Smyth et al., 2026). The level shift this study reports would enter a model calibrated on such values and then run on the revised System. The journal welcomes "innovative applications of existing models", and this study applied two versions of one existing model to the same record. The journal also co-published the joint special issue on good modelling practice (Jakeman et al., 2024, p. 2), which the Discussion draws on.
+
+The manuscript is my own work and is not under consideration elsewhere. It has four figures and five tables, with one supplementary file. I am the sole author and have no competing interests to declare, and the work received no specific funding. The manuscript's source and rendered text, the code and the derived tables are public at Zenodo, https://doi.org/10.5281/zenodo.25893501, and on GitHub, https://github.com/seamusrobertmurphy/forest-fire-index-trends. Apart from that deposit and repository, the manuscript has not been published. The highlights, the supplementary material and the declaration of competing interest are uploaded as separate files.
+
+Thank you for considering the manuscript.
+
+Yours sincerely,
+
+Dr Seamus Murphy

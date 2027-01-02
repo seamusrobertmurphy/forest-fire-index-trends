@@ -1,46 +1,59 @@
-# Fire weather index trends across British Columbia's six fire centres under the 2025 Canadian Forest Fire Danger Rating System
-
-Seamus Murphy, ORCID 0000-0002-1792-0351.
-
-Everything below is generated from the render of `01.manuscript/manuscript.qmd` by `05.scripts/build_readme.R`, which quotes the manuscript's own output files and computes nothing of its own.
+# The 2025 revision of the Canadian Forest Fire Danger Rating System preserved the direction of fire weather trends across British Columbia
 
 ## Abstract
 
-In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends had been computed under earlier versions, as had the absolute index values at which agencies rated danger high or extreme. No published study had tested whether the revision changed those trends. This study used hourly records from 190 stations in British Columbia's six fire centres, each holding 15 to 29 complete fire seasons between 1991 and 2025. Daily indices were computed under both versions from the 13:00 observation and under the 2025 version from hourly weather, giving three series. Trends in twelve metrics were estimated by Theil-Sen slope and Mann-Kendall test with Hamed and Rao's autocorrelation correction, and slope differences from paired season differences. Of 6,840 station trends, 5,994 were positive and 1,046 passed false discovery rate correction. The 2025 version added 8.2 days a season above a Fire Weather Index of 19 on the 13:00 observation, and hourly weather removed 12.0. It also steepened that count's trend by 0.10 days a season, and hourly weather flattened it by 0.22, each with p below 0.01. The net fall of 3.8 days ranged by fire centre from 6.1 in Coastal to 0.7 in Northwest. A record joining the earlier version to hourly 2025 values would fall because of the revision, not the weather. The earlier version gave the highest held-out log likelihood in all twelve ignition comparisons. Counts of days above absolute index values, and two of their trends, differed between versions. 
+In 2025, Canada revised the equations and weather input of its Fire Weather Index System. Published fire danger trends, and the absolute index values at which agencies rated danger high or extreme, were based on earlier versions. No published study had tested whether the revision changed those trends. This study used hourly records from 190 stations in British Columbia's six fire centres, each with 15 to 29 complete seasons between 1991 and 2025. Three daily series were computed, under both versions from the 13:00 observation and under the 2025 version from hourly weather. Trends in twelve metrics were estimated by Theil-Sen slope and Mann-Kendall test with Hamed and Rao's autocorrelation correction, and slope differences were tested on paired season differences. All twelve province trends were upward under both versions, and 1,046 of 6,840 station trends passed false discovery rate correction. The 2025 version added 8.2 days a season above a Fire Weather Index of 19, and hourly weather removed 12.0. The version also steepened that count's trend by 0.10 days a season, and hourly weather flattened it by 0.22, each with p below 0.01. The net fall of 3.8 days ranged by fire centre from 6.1 in Coastal to 0.7 in Northwest. The earlier version had the highest held-out log likelihood in all twelve ignition comparisons. Counts of days above absolute index values, and two of their trends, differed between versions. A record joining the earlier version to hourly 2025 values would fall because of the revision, not the weather. 
 
 ## Figures
 
+![Figure 1](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/forest-fire-index-trends@main/03.outputs/figures/mfig-fig-study-area-1.png)
+
 **Figure 1.** Fire centres and fire weather stations of British Columbia. Scale, 1:10,000,000; projection, BC Albers (EPSG:3005); fire centres, BC Wildfire Service (BC Wildfire Service, 2026b); points, the 190 stations analysed (BC Wildfire Service, 2026c); coastline, Natural Earth (Natural Earth, 2026). Map lines delineate study areas and do not necessarily depict accepted national boundaries.
 
-![fig-study-area](03.outputs/figures/mfig-fig-study-area-1.png)
+![Figure 2](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/forest-fire-index-trends@main/03.outputs/figures/mfig-fig-mechanism-1.png)
 
 **Figure 2.** Ten days of the hourly Fine Fuel Moisture Code under FWI2025 at Penticton RS, Kamloops Fire Centre, in August 2003. One line was computed from the observed hourly weather and the other from the 13:00 observation alone. The vertical lines marked 13:00 and 17:00 local daylight time (LDT). FWI1987 took its observation at 13:00 LDT, and 17:00 LDT was 16:00 local standard time, the hour of the daily value.
 
-![fig-mechanism](03.outputs/figures/mfig-fig-mechanism-1.png)
+![Figure 3](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/forest-fire-index-trends@main/03.outputs/figures/mfig-fig-trigger-days-1.png)
 
 **Figure 3.** Change in days above absolute thresholds by fire centre. FFMC, Fine Fuel Moisture Code; FWI, Fire Weather Index; version, FWI1987 to FWI2025 on the 13:00 observation; input, 13:00 observation to hourly weather under FWI2025; net, FWI1987 on the 13:00 observation to FWI2025 on hourly weather; bars, 95% confidence intervals; open symbols, q ≥ 0.05.
 
-![fig-trigger-days](03.outputs/figures/mfig-fig-trigger-days-1.png)
+![Figure 4](https://cdn.jsdelivr.net/gh/seamusrobertmurphy/forest-fire-index-trends@main/03.outputs/figures/mfig-fig-trends-1.png)
 
 **Figure 4.** Trends by fire centre, 1991 to 2025. FWI, Fire Weather Index; slope, median station Theil-Sen slope; bars, 95% confidence intervals; open symbols, q ≥ 0.05.
 
-![fig-trends](03.outputs/figures/mfig-fig-trends-1.png)
-
 ## Tables
 
-**Table 1.** Expected direction of each group of metrics and the literature it rested on.
+**Table 1.** Expected direction of each group of metrics and the literature it rested on. Report, Canadian Forest Service Fire Danger Group (2025).
 
 <table>
 <thead>
-<tr><th width="576" align="left">Metrics</th><th width="716" align="left">Expected direction</th><th width="2000" align="left">Basis</th></tr>
+<tr><th width="352" align="left">Expected direction</th><th width="2000" align="left">Basis</th></tr>
 </thead>
 <tbody>
-<tr><td align="left">Mean Fire Weather Index and summed Daily Severity Rating</td><td align="left">Positive trend in all three series; small difference in level between versions</td><td align="left">Moisture deficit rising since breakpoints in 1999 in summer and 2011 in spring (Parisien et al., 2023, p. 3); rising May to October mean Fire Weather Index over western North America 1951 to 2021 in ERA5, the fifth reanalysis of the European Centre for Medium-Range Weather Forecasts, with “ERA5 FWI values decreasing into the 1980s before increasing into the current decade, making a linear trend analysis sensitive to endpoint selection” (Queen et al., 2025, p. 2); comparability of levels claimed in section 4.1 of Canadian Forest Service Fire Danger Group (2025)</td></tr>
-<tr><td align="left">Days above absolute thresholds, FFMC 91, FWI 19 and FWI 30</td><td align="left">Positive trend; steeper under FWI2025 than FWI1987; input resolution also moved the count</td><td align="left">Faster litter drying than the 1977 hourly Fine Fuel Moisture Code (Canadian Forest Service Fire Danger Group, 2025, p. 18), and this study’s conjecture that FWI2025 also dried faster than the daily FWI1987 code; mostly positive trends where largest and significant in “potential fire spread days”, days with FWI above 19, over Canada 1979 to 2002 and the contiguous United States 1979 to 2015, though negative over much of southern British Columbia (Jain et al., 2017, pp. 1009, 1011, 1013); extreme days sensitive to how the input weather was summarised (Herrera et al., 2013; Rodell et al., 2024), and the difference in their count between daily aggregates and noon weather had a trend of 0.22 to 0.39 days per decade (Matteo et al., 2025)</td></tr>
-<tr><td align="left">Days above each series’ own 90th and 95th percentiles</td><td align="left">Positive trend; little difference between series; bias outside the base period</td><td align="left">Percentile thresholds “sample the same part of the probability distribution” at each location, here in each series (Zhang et al., 2011, p. 855); days above the 95th percentile of an index rose with “increasing trends and change points for many parts of the world, including western North America” under a block bootstrap Mann-Kendall test (Richardson et al., 2022, p. 4); base-period inhomogeneity (Dunn and Morice, 2022; Zhang et al., 2005)</td></tr>
-<tr><td align="left">Mean Initial Spread Index and days above its own 95th percentile</td><td align="left">Positive trend; little difference between series, because the new wind function acted only above 40 km h-1</td><td align="left">The fire weather day of Richardson et al. (2022), a day when a fire danger index exceeded its climatological 95th percentile; the wind function change “primarily relevant for extreme fire conditions” (Canadian Forest Service Fire Danger Group, 2025, p. 21)</td></tr>
-<tr><td align="left">Mean Duff Moisture Code, peak Drought Code and peak Buildup Index, computed from the two codes</td><td align="left">Positive trend; higher level under FWI2025 than FWI1987 at fixed input, and a different level under hourly input; trend unchanged</td><td align="left">Per degree of warming, precipitation had to rise about 10% for the Duff Moisture Code and 5% for the Drought Code to hold the mean code unchanged (Flannigan et al., 2016, p. 59); over 1901 to 2002 western Canada “recorded a trend toward decreasing dryness” in the Monthly Drought Code, a form of the Drought Code computed from monthly weather (Girardin and Wotton, 2009); at fixed input, drying over each hour between sunrise and sunset in place of the monthly day length factors of FWI1987 (Canadian Forest Service Fire Danger Group, 2025, p. 20; Van Wagner, 1987a, pp. 12, 14); under hourly input, cumulative rain thresholds “will err to the dry side of fuel moisture” on “days where two rainfall events are spaced apart by more than six hours” (Canadian Forest Service Fire Danger Group, 2025, p. 21); the startup value moved the early season Drought Code (McElhinny et al., 2020)</td></tr>
-<tr><td align="left">Daily lightning, person-caused and all-cause ignitions</td><td align="left">Positive association with daily danger; weaker for lightning without strike data</td><td align="left">Daily fire occurrence in British Columbia (Magnussen and Taylor, 2012); strike data in lightning occurrence models (Wotton and Martell, 2005, pp. 1392, 1396); percentile analysis and logistic regression of fire days on an index (Andrews et al., 2003)</td></tr>
+<tr><td colspan="2"><em>Mean Fire Weather Index, summed Daily Severity Rating and mean Initial Spread Index</em></td></tr>
+<tr><td align="left">Positive trend</td><td align="left">Drying in British Columbia since 1999 in summer and 2011 in spring (Parisien et al., 2023, p. 3)</td></tr>
+<tr><td align="left"></td><td align="left">Index over western North America falling into the 1980s and rising since (Queen et al., 2025, p. 2)</td></tr>
+<tr><td align="left">Small difference between versions</td><td align="left">Comparable values claimed in section 4.1 (report, p. 17)</td></tr>
+<tr><td align="left"></td><td align="left">New wind function acting only above 40 km h-1 (report, p. 21)</td></tr>
+<tr><td colspan="2"><em>Days above absolute thresholds, a Fine Fuel Moisture Code of 91 and a Fire Weather Index of 19 and 30</em></td></tr>
+<tr><td align="left">Positive trend</td><td align="left">Largest trends in spread days mostly positive (Jain et al., 2017, p. 1009)</td></tr>
+<tr><td align="left"></td><td align="left">Negative trends over much of southern British Columbia (Jain et al., 2017, p. 1013)</td></tr>
+<tr><td align="left">Steeper trend under FWI2025</td><td align="left">Litter drying faster than in the 1977 hourly code (report, p. 18) and, by this study’s conjecture, than in FWI1987</td></tr>
+<tr><td align="left">Count changed by the input</td><td align="left">Extreme days dependent on how the input weather was summarised (Herrera et al., 2013; Matteo et al., 2025; Rodell et al., 2024)</td></tr>
+<tr><td colspan="2"><em>Days above relative thresholds, percentiles of each series’ own Fire Weather Index and Initial Spread Index</em></td></tr>
+<tr><td align="left">Positive trend</td><td align="left">Days above the 95th percentile rising in many regions (Richardson et al., 2022, p. 4)</td></tr>
+<tr><td align="left">Little difference between series</td><td align="left">Percentiles that “sample the same part of the probability distribution” (Zhang et al., 2011, p. 855)</td></tr>
+<tr><td align="left">Bias outside the base period</td><td align="left">Rates overestimated outside that period (Zhang et al., 2005) and trends differing with the period chosen (Dunn and Morice, 2022)</td></tr>
+<tr><td colspan="2"><em>Mean Duff Moisture Code, peak Drought Code and the peak Buildup Index computed from them</em></td></tr>
+<tr><td align="left">Positive trend</td><td align="left">One degree of warming offset only by about 10% more precipitation for the Duff Moisture Code and 5% for the Drought Code (Flannigan et al., 2016, p. 59)</td></tr>
+<tr><td align="left"></td><td align="left">Western Canada with “a trend toward decreasing dryness” over 1901 to 2002 (Girardin and Wotton, 2009)</td></tr>
+<tr><td align="left">Higher level under FWI2025, same trend</td><td align="left">Drying in every hour from sunrise to sunset (report, p. 20), in place of monthly day length factors (Van Wagner, 1987a, pp. 12, 14)</td></tr>
+<tr><td align="left">Different level on hourly weather</td><td align="left">Rain thresholds that “will err to the dry side of fuel moisture” (report, p. 21)</td></tr>
+<tr><td colspan="2"><em>Daily lightning, person-caused and all-cause ignitions</em></td></tr>
+<tr><td align="left">Positive association with danger</td><td align="left">Daily fires in British Columbia modelled on fuel moisture codes (Magnussen and Taylor, 2012)</td></tr>
+<tr><td align="left"></td><td align="left">Fire days regressed on a danger index (Andrews et al., 2003)</td></tr>
+<tr><td align="left">Weaker association for lightning</td><td align="left">Lightning models built on recorded strikes, which this study lacked (Wotton and Martell, 2005, pp. 1392, 1396)</td></tr>
 </tbody>
 </table>
 

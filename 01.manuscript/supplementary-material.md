@@ -1,21 +1,21 @@
 ---
 title: "Supplementary Material"
-subtitle: "Fire weather index trends across British Columbia's six fire centres under the 2025 Canadian Forest Fire Danger Rating System"
+subtitle: "The 2025 revision of the Canadian Forest Fire Danger Rating System preserved the direction of fire weather trends across British Columbia"
 ---
 
 Supporting methods and results for the comparison of FWI1987 and FWI2025 at 190 British Columbia fire weather stations.
 
 # S1 Implementation Checks
 
-FWI1987 was checked against the `cffdrs` package, version 1.9.2 [@wang2017cffdrs; @wang2026cffdrspkg], and against the components BC Wildfire Service computed operationally at these stations. FWI2025 was run in the reference implementation unmodified. Over the hourly Petawawa Research Forest test record, the hourly calculation reproduced the distributed standard output exactly in every one of its hours.
+FWI1987 was checked against the cffdrs package, version 1.9.2 [@wang2017cffdrs; @wang2026cffdrspkg], and against the components BC Wildfire Service computed operationally at these stations. FWI2025 was run in the reference implementation unmodified. Over the hourly Petawawa Research Forest test record, the hourly calculation reproduced the distributed standard output exactly in every one of its hours.
 
-The coefficient that converted the Fine Fuel Moisture Code to a moisture content was printed as 147.2 by @vanwagner1987fwi [p. 4]. The Fortran listing of @vanwagner1985fortran [pp. 5, 14] printed the same value. This study's FWI1987 implementation took 147.2772, which was $59.5 \times 250 / 101$ and gave a moisture content of exactly 250 per cent at a code of zero. The `cffdrs` package and the reference implementation of FWI2025 both used that value, so a rounded constant would have added a difference of its own to the version comparison.
+The coefficient that converted the Fine Fuel Moisture Code to a moisture content was printed as 147.2 by @vanwagner1987fwi [p. 4]. The Fortran listing of @vanwagner1985fortran [pp. 5, 14] printed the same value. This study's FWI1987 implementation took 147.2772, which was $59.5 \times 250 / 101$ and gave a moisture content of exactly 250 per cent at a code of zero. The cffdrs package and the reference implementation of FWI2025 both used that value, so a rounded constant would have added a difference of its own to the version comparison.
 
 Over the 109 days of the Petawawa Research Forest test record, the FWI1987 implementation agreed with the R package cffdrs [@wang2017cffdrs] to within 5.4 × 10^−13^ across all seven components. That was machine precision, because the two were the same arithmetic, so the check confirmed the transcription and not the equations themselves.
 
-At the 190 stations, against the FWI1987 codes BC Wildfire Service computed at the time, the weighted mean correlation over the 631,512 station-days of the kept seasons was 0.985. By component, the correlation ranged from 0.970 for the Drought Code to 0.996 for the Initial Spread Index. The one large disagreement was a mean absolute bias of 52 units in the Drought Code and 3.8 in the Buildup Index computed partly from it. No other component had a mean absolute bias above 1.7 units. BC Wildfire Service overwintered the Drought Code, keeping the previous autumn's value as the spring starting value, whereas this study restarted it at 15 on 1 April. The difference was one of convention, and on average it ran in the known direction that a restarted Drought Code was lower than an overwintered one. It affected every absolute Drought Code and Buildup Index value reported in the article but no comparison between the three series, which all restarted identically.
+At the 190 stations, against the FWI1987 codes BC Wildfire Service computed at the time, the weighted mean correlation over the 631,512 station-days of the kept seasons was 0.985. By component, the correlation ranged from 0.970 for the Drought Code to 0.996 for the Initial Spread Index. The one large disagreement was a mean absolute bias of 52 units in the Drought Code and 3.8 in the Buildup Index computed partly from it. No other component had a mean absolute bias above 1.7 units. BC Wildfire Service overwintered the Drought Code, keeping the previous autumn's value as the spring starting value, whereas this study restarted it at 15 on 1 April. The difference was one of convention, and on average the restarted Drought Code was lower than the overwintered one, as expected. It affected every absolute Drought Code and Buildup Index value reported in the article but no comparison between the three series, which all restarted identically.
 
-The Fine Fuel Moisture Code, on which the version comparison principally depended, correlated 0.9936 with the operational value.
+The Fine Fuel Moisture Code, on which the version comparison principally depended, had a correlation of 0.9936 with the operational value.
 
 Timestamps in the data mart were in Pacific Standard Time, UTC−8, year round. Across the archives of the 190 stations, the daily FWI1987 codes appeared at hour 12 in 1,367,873 records and at no other hour.
 
@@ -33,7 +33,7 @@ The false discovery rate family was set at the station, because each trend was a
 
 The difference between two slopes was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. The blocks of the slope intervals were 3 or 4 seasons long for station records of 15 to 29 seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. Each resampled season kept its own year.
 
-Seasonal mean Fire Weather Index stayed correlated between distant stations, with a median correlation of 0.86 within 50 km, 0.56 at 300 to 400 km and 0.17 at 800 to 1,200 km. Resampling stations as independent units would therefore have overstated the precision of a median.
+Seasonal mean Fire Weather Index stayed correlated between distant stations. The median correlation was 0.86 within 50 km, 0.56 at 300 to 400 km and 0.17 at 800 to 1,200 km. Resampling stations as independent units would therefore have overstated the precision of a median.
 
 The bootstrap of the fire centre and province medians used blocks of four consecutive seasons, by the rule of the slope intervals. Each of 2,000 resamples drew one sequence of seasons and applied it to every station, so the resampled medians kept the correlation between stations "without the necessity of explicitly modeling those cross correlations" [@wilks1997resampling, p. 75]. The interval was the 2.5th to 97.5th percentile of the 2,000 medians, and the *p* value was null-centred [@hall1991guidelines]. The resampled medians were centred on the observed median, and *p* was the share of them at least as far from it as the observed median was from zero.
 
@@ -146,7 +146,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 
 # S5 Ignitions
 
-![Figure S1. Ignitions by fire centre and cause, 1998 to 2025. Ignitions, incidents typed "Fire" between 1 May and 30 September; unknown, no recorded cause.](/Volumes/PortableSSD/Github/forest-fire-index-trends/03.outputs/figures/supp-figure-s1.png)
+![Figure S1. Ignitions by fire centre and cause, 1998 to 2025. Ignitions, incidents typed "Fire" between 1 May and 30 September; unknown, no recorded cause.](../03.outputs/figures/supp-figure-s1.png)
 
 Table S3. Ignition models by fire centre, 1998 to 2025. Cells, rate ratio for ten units of Fire Weather Index with its 95% confidence interval, from negative binomial regression of daily ignition counts; 1 ha or more and 4 ha or more, ignitions of at least that recorded size.
 

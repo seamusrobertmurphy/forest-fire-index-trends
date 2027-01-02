@@ -1,6 +1,5 @@
 key,quotation,source_text,found_verbatim
 vanwagner1987fwi,"representing rate of spread, fuel weight consumed, and fire intensity",pdf,True
-jain2017seasonlength,and the 99th percentile of FWI,pdf,True
 jain2017seasonlength,although the trends of largest magnitude and statistical significance were mostly positive,pdf,True
 parisien2023abrupt,due to rapid warming and increased evaporative demand,pdf,True
 haughian2012climate,The southern interior of BC is expected to experience the most significant increases in fire indices,pdf,True
@@ -24,13 +23,9 @@ cffdg2025fwi2025,will remain unchanged,2025 report pdf,True
 cffdg2025fwi2025,to ensure compatibility with a wider range of input data while maintaining the consistency of output values,2025 report pdf,True
 cffdg2025fwi2025,an FFMC of 91 in FWI1987 should correspond to an FFMC of approximately 91 in FWI2025,2025 report pdf,True
 cffdg2025fwi2025,"should reflect meaningful differences in fuel moisture content, as FWI2025 more accurately models diurnal drying and wetting processes",2025 report pdf,True
-queen2025fingerprint,"ERA5 FWI values decreasing into the 1980s before increasing into the current decade, making a linear trend analysis sensitive to endpoint selection",pdf,True
 zhang2011indices,sample the same part of the probability distribution,pdf,True
-richardson2022global,"increasing trends and change points for many parts of the world, including western North America",pdf,True
-cffdg2025fwi2025,primarily relevant for extreme fire conditions,2025 report pdf,True
-girardin2009summer,recorded a trend toward decreasing dryness,abstract,True
+girardin2009summer,a trend toward decreasing dryness,abstract,True
 cffdg2025fwi2025,will err to the dry side of fuel moisture,2025 report pdf,True
-cffdg2025fwi2025,days where two rainfall events are spaced apart by more than six hours,2025 report pdf,True
 hanes2020overwinter,the western provinces regularly overwinter the DC,pdf,True
 cffdg2025fwi2025,a generalized pine forest,2025 report pdf,True
 cffdg2025fwi2025,the way the 13:00 rainfall was treated in the FWI1987 System,2025 report pdf,True
