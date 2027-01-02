@@ -1,0 +1,1009 @@
+"fire_centre","response","series","year","n_days","loglik"
+"Cariboo Fire Centre","n_lightning_all","s1",1998,153,-175.593977098117
+"Cariboo Fire Centre","n_lightning_all","s1",1999,153,-109.814104610982
+"Cariboo Fire Centre","n_lightning_all","s1",2000,153,-71.6027024100648
+"Cariboo Fire Centre","n_lightning_all","s1",2001,153,-65.7036397902341
+"Cariboo Fire Centre","n_lightning_all","s1",2002,153,-129.936417537127
+"Cariboo Fire Centre","n_lightning_all","s1",2003,153,-214.25493762888
+"Cariboo Fire Centre","n_lightning_all","s1",2004,153,-219.402777303568
+"Cariboo Fire Centre","n_lightning_all","s1",2005,153,-84.4891695562567
+"Cariboo Fire Centre","n_lightning_all","s1",2006,153,-183.811421176443
+"Cariboo Fire Centre","n_lightning_all","s1",2007,153,-131.233940646276
+"Cariboo Fire Centre","n_lightning_all","s1",2008,153,-125.851847785031
+"Cariboo Fire Centre","n_lightning_all","s1",2009,153,-240.222292341169
+"Cariboo Fire Centre","n_lightning_all","s1",2010,153,-134.581905069445
+"Cariboo Fire Centre","n_lightning_all","s1",2011,153,-44.3356537682529
+"Cariboo Fire Centre","n_lightning_all","s1",2012,153,-116.331023060041
+"Cariboo Fire Centre","n_lightning_all","s1",2013,153,-194.305233460522
+"Cariboo Fire Centre","n_lightning_all","s1",2014,153,-111.413577597256
+"Cariboo Fire Centre","n_lightning_all","s1",2015,153,-176.927845286707
+"Cariboo Fire Centre","n_lightning_all","s1",2016,153,-87.8905640325112
+"Cariboo Fire Centre","n_lightning_all","s1",2017,153,-141.984892887874
+"Cariboo Fire Centre","n_lightning_all","s1",2018,153,-155.774976347432
+"Cariboo Fire Centre","n_lightning_all","s1",2019,153,-59.6255616866396
+"Cariboo Fire Centre","n_lightning_all","s1",2020,153,-58.0671139939039
+"Cariboo Fire Centre","n_lightning_all","s1",2021,153,-161.857242627646
+"Cariboo Fire Centre","n_lightning_all","s1",2022,153,-144.734677704116
+"Cariboo Fire Centre","n_lightning_all","s1",2023,153,-199.094741742893
+"Cariboo Fire Centre","n_lightning_all","s1",2024,153,-145.591908709655
+"Cariboo Fire Centre","n_lightning_all","s1",2025,153,-166.925268804796
+"Coastal Fire Centre","n_lightning_all","s1",1998,153,-143.841555970955
+"Coastal Fire Centre","n_lightning_all","s1",1999,153,-83.6187534400141
+"Coastal Fire Centre","n_lightning_all","s1",2000,153,-65.2910056537698
+"Coastal Fire Centre","n_lightning_all","s1",2001,153,-24.6665567216591
+"Coastal Fire Centre","n_lightning_all","s1",2002,153,-93.5204160530259
+"Coastal Fire Centre","n_lightning_all","s1",2003,153,-112.765437644171
+"Coastal Fire Centre","n_lightning_all","s1",2004,153,-167.147066844985
+"Coastal Fire Centre","n_lightning_all","s1",2005,153,-36.762382079038
+"Coastal Fire Centre","n_lightning_all","s1",2006,153,-95.2387414553304
+"Coastal Fire Centre","n_lightning_all","s1",2007,153,-50.0699595665843
+"Coastal Fire Centre","n_lightning_all","s1",2008,153,-57.4652757061451
+"Coastal Fire Centre","n_lightning_all","s1",2009,153,-219.788638091448
+"Coastal Fire Centre","n_lightning_all","s1",2010,153,-67.4883717377208
+"Coastal Fire Centre","n_lightning_all","s1",2011,153,-27.9986355804226
+"Coastal Fire Centre","n_lightning_all","s1",2012,153,-102.214232531727
+"Coastal Fire Centre","n_lightning_all","s1",2013,153,-124.69585480242
+"Coastal Fire Centre","n_lightning_all","s1",2014,153,-78.90010814702
+"Coastal Fire Centre","n_lightning_all","s1",2015,153,-124.134405225505
+"Coastal Fire Centre","n_lightning_all","s1",2016,153,-96.296993407636
+"Coastal Fire Centre","n_lightning_all","s1",2017,153,-44.8061607800241
+"Coastal Fire Centre","n_lightning_all","s1",2018,153,-119.491428972564
+"Coastal Fire Centre","n_lightning_all","s1",2019,153,-87.2338931297817
+"Coastal Fire Centre","n_lightning_all","s1",2020,153,-42.1657000233019
+"Coastal Fire Centre","n_lightning_all","s1",2021,153,-81.0750290301569
+"Coastal Fire Centre","n_lightning_all","s1",2022,153,-136.414583616367
+"Coastal Fire Centre","n_lightning_all","s1",2023,153,-187.093387028163
+"Coastal Fire Centre","n_lightning_all","s1",2024,153,-79.4588505270768
+"Coastal Fire Centre","n_lightning_all","s1",2025,153,-105.49392856088
+"Kamloops Fire Centre","n_lightning_all","s1",1998,153,-405.516690196189
+"Kamloops Fire Centre","n_lightning_all","s1",1999,153,-119.827663877416
+"Kamloops Fire Centre","n_lightning_all","s1",2000,153,-119.217555777263
+"Kamloops Fire Centre","n_lightning_all","s1",2001,153,-162.161041793141
+"Kamloops Fire Centre","n_lightning_all","s1",2002,153,-173.501683430023
+"Kamloops Fire Centre","n_lightning_all","s1",2003,153,-224.167816846064
+"Kamloops Fire Centre","n_lightning_all","s1",2004,153,-243.543802036462
+"Kamloops Fire Centre","n_lightning_all","s1",2005,153,-108.441947833772
+"Kamloops Fire Centre","n_lightning_all","s1",2006,153,-261.588899950868
+"Kamloops Fire Centre","n_lightning_all","s1",2007,153,-128.535576525211
+"Kamloops Fire Centre","n_lightning_all","s1",2008,153,-176.891534464354
+"Kamloops Fire Centre","n_lightning_all","s1",2009,153,-328.591822559476
+"Kamloops Fire Centre","n_lightning_all","s1",2010,153,-132.614090882845
+"Kamloops Fire Centre","n_lightning_all","s1",2011,153,-102.398302366889
+"Kamloops Fire Centre","n_lightning_all","s1",2012,153,-186.685867209563
+"Kamloops Fire Centre","n_lightning_all","s1",2013,153,-172.799942389412
+"Kamloops Fire Centre","n_lightning_all","s1",2014,153,-158.323574722661
+"Kamloops Fire Centre","n_lightning_all","s1",2015,153,-215.053582885608
+"Kamloops Fire Centre","n_lightning_all","s1",2016,153,-131.969912552315
+"Kamloops Fire Centre","n_lightning_all","s1",2017,153,-128.482792695478
+"Kamloops Fire Centre","n_lightning_all","s1",2018,153,-179.258082493232
+"Kamloops Fire Centre","n_lightning_all","s1",2019,153,-130.554770415048
+"Kamloops Fire Centre","n_lightning_all","s1",2020,153,-107.075923905205
+"Kamloops Fire Centre","n_lightning_all","s1",2021,153,-177.309089221868
+"Kamloops Fire Centre","n_lightning_all","s1",2022,153,-216.50706425507
+"Kamloops Fire Centre","n_lightning_all","s1",2023,153,-249.176798157122
+"Kamloops Fire Centre","n_lightning_all","s1",2024,153,-181.649501742944
+"Kamloops Fire Centre","n_lightning_all","s1",2025,153,-160.749361552734
+"Northwest Fire Centre","n_lightning_all","s1",1998,153,-102.428298290461
+"Northwest Fire Centre","n_lightning_all","s1",1999,153,-59.9480403003475
+"Northwest Fire Centre","n_lightning_all","s1",2000,153,-33.1712438018811
+"Northwest Fire Centre","n_lightning_all","s1",2001,153,-27.6860720081457
+"Northwest Fire Centre","n_lightning_all","s1",2002,153,-31.0657450216133
+"Northwest Fire Centre","n_lightning_all","s1",2003,153,-39.4884438716883
+"Northwest Fire Centre","n_lightning_all","s1",2004,153,-141.971614947782
+"Northwest Fire Centre","n_lightning_all","s1",2005,153,-22.6451949892358
+"Northwest Fire Centre","n_lightning_all","s1",2006,153,-42.9147278802994
+"Northwest Fire Centre","n_lightning_all","s1",2007,153,-17.2249906095561
+"Northwest Fire Centre","n_lightning_all","s1",2008,153,-39.093604942779
+"Northwest Fire Centre","n_lightning_all","s1",2009,153,-93.6029239888102
+"Northwest Fire Centre","n_lightning_all","s1",2010,153,-94.6372025733374
+"Northwest Fire Centre","n_lightning_all","s1",2011,153,-28.9917704707259
+"Northwest Fire Centre","n_lightning_all","s1",2012,153,-88.4426704692326
+"Northwest Fire Centre","n_lightning_all","s1",2013,153,-131.196231374604
+"Northwest Fire Centre","n_lightning_all","s1",2014,153,-70.7015078375957
+"Northwest Fire Centre","n_lightning_all","s1",2015,153,-95.5530053425683
+"Northwest Fire Centre","n_lightning_all","s1",2016,153,-66.8796646813498
+"Northwest Fire Centre","n_lightning_all","s1",2017,153,-46.4055792791572
+"Northwest Fire Centre","n_lightning_all","s1",2018,153,-102.563074486607
+"Northwest Fire Centre","n_lightning_all","s1",2019,153,-115.226870103552
+"Northwest Fire Centre","n_lightning_all","s1",2020,153,-18.6203650007655
+"Northwest Fire Centre","n_lightning_all","s1",2021,153,-66.2330650589632
+"Northwest Fire Centre","n_lightning_all","s1",2022,153,-143.604096993315
+"Northwest Fire Centre","n_lightning_all","s1",2023,153,-205.759122409443
+"Northwest Fire Centre","n_lightning_all","s1",2024,153,-75.7637926189655
+"Northwest Fire Centre","n_lightning_all","s1",2025,153,-45.4194264632671
+"Prince George Fire Centre","n_lightning_all","s1",1998,153,-320.88996298725
+"Prince George Fire Centre","n_lightning_all","s1",1999,153,-142.823377574947
+"Prince George Fire Centre","n_lightning_all","s1",2000,153,-112.490708360779
+"Prince George Fire Centre","n_lightning_all","s1",2001,153,-97.8954194722874
+"Prince George Fire Centre","n_lightning_all","s1",2002,153,-116.058160828644
+"Prince George Fire Centre","n_lightning_all","s1",2003,153,-201.048171425081
+"Prince George Fire Centre","n_lightning_all","s1",2004,153,-203.240556347368
+"Prince George Fire Centre","n_lightning_all","s1",2005,153,-149.687807925391
+"Prince George Fire Centre","n_lightning_all","s1",2006,153,-203.622046680783
+"Prince George Fire Centre","n_lightning_all","s1",2007,153,-136.799987242875
+"Prince George Fire Centre","n_lightning_all","s1",2008,153,-177.829155350539
+"Prince George Fire Centre","n_lightning_all","s1",2009,153,-181.119946193449
+"Prince George Fire Centre","n_lightning_all","s1",2010,153,-201.468213457735
+"Prince George Fire Centre","n_lightning_all","s1",2011,153,-88.3803888245439
+"Prince George Fire Centre","n_lightning_all","s1",2012,153,-192.049129586445
+"Prince George Fire Centre","n_lightning_all","s1",2013,153,-212.689855576721
+"Prince George Fire Centre","n_lightning_all","s1",2014,153,-192.193587697549
+"Prince George Fire Centre","n_lightning_all","s1",2015,153,-248.071332250074
+"Prince George Fire Centre","n_lightning_all","s1",2016,153,-140.179728924
+"Prince George Fire Centre","n_lightning_all","s1",2017,153,-166.28876455622
+"Prince George Fire Centre","n_lightning_all","s1",2018,153,-228.237634107401
+"Prince George Fire Centre","n_lightning_all","s1",2019,153,-110.00131112191
+"Prince George Fire Centre","n_lightning_all","s1",2020,153,-65.7674277536711
+"Prince George Fire Centre","n_lightning_all","s1",2021,153,-168.916046568393
+"Prince George Fire Centre","n_lightning_all","s1",2022,153,-195.644331851659
+"Prince George Fire Centre","n_lightning_all","s1",2023,153,-358.405105160445
+"Prince George Fire Centre","n_lightning_all","s1",2024,153,-234.576583840439
+"Prince George Fire Centre","n_lightning_all","s1",2025,153,-200.061708734994
+"Southeast Fire Centre","n_lightning_all","s1",1998,153,-337.842624224222
+"Southeast Fire Centre","n_lightning_all","s1",1999,153,-127.434563699248
+"Southeast Fire Centre","n_lightning_all","s1",2000,153,-229.858265393929
+"Southeast Fire Centre","n_lightning_all","s1",2001,153,-218.094565892402
+"Southeast Fire Centre","n_lightning_all","s1",2002,153,-208.397105634157
+"Southeast Fire Centre","n_lightning_all","s1",2003,153,-231.212672417911
+"Southeast Fire Centre","n_lightning_all","s1",2004,153,-193.477019748955
+"Southeast Fire Centre","n_lightning_all","s1",2005,153,-93.1794526265773
+"Southeast Fire Centre","n_lightning_all","s1",2006,153,-255.78261034922
+"Southeast Fire Centre","n_lightning_all","s1",2007,153,-180.110118932627
+"Southeast Fire Centre","n_lightning_all","s1",2008,153,-176.234518825527
+"Southeast Fire Centre","n_lightning_all","s1",2009,153,-248.235104675915
+"Southeast Fire Centre","n_lightning_all","s1",2010,153,-136.185952850238
+"Southeast Fire Centre","n_lightning_all","s1",2011,153,-110.4607821261
+"Southeast Fire Centre","n_lightning_all","s1",2012,153,-137.514100573
+"Southeast Fire Centre","n_lightning_all","s1",2013,153,-191.126214195689
+"Southeast Fire Centre","n_lightning_all","s1",2014,153,-147.245757776055
+"Southeast Fire Centre","n_lightning_all","s1",2015,153,-248.614980874821
+"Southeast Fire Centre","n_lightning_all","s1",2016,153,-143.778282914349
+"Southeast Fire Centre","n_lightning_all","s1",2017,153,-189.130897516628
+"Southeast Fire Centre","n_lightning_all","s1",2018,153,-184.610662124
+"Southeast Fire Centre","n_lightning_all","s1",2019,153,-142.457228798901
+"Southeast Fire Centre","n_lightning_all","s1",2020,153,-118.174492416795
+"Southeast Fire Centre","n_lightning_all","s1",2021,153,-219.51202245218
+"Southeast Fire Centre","n_lightning_all","s1",2022,153,-220.553646039454
+"Southeast Fire Centre","n_lightning_all","s1",2023,153,-250.968401575436
+"Southeast Fire Centre","n_lightning_all","s1",2024,153,-189.840339205242
+"Southeast Fire Centre","n_lightning_all","s1",2025,153,-175.519856330579
+"Cariboo Fire Centre","n_total_all","s1",1998,153,-260.496935496315
+"Cariboo Fire Centre","n_total_all","s1",1999,153,-161.660972015359
+"Cariboo Fire Centre","n_total_all","s1",2000,153,-141.046321241738
+"Cariboo Fire Centre","n_total_all","s1",2001,153,-215.81007485855
+"Cariboo Fire Centre","n_total_all","s1",2002,153,-239.51896528306
+"Cariboo Fire Centre","n_total_all","s1",2003,153,-310.293511556161
+"Cariboo Fire Centre","n_total_all","s1",2004,153,-266.764872871283
+"Cariboo Fire Centre","n_total_all","s1",2005,153,-128.398461712481
+"Cariboo Fire Centre","n_total_all","s1",2006,153,-261.564548628896
+"Cariboo Fire Centre","n_total_all","s1",2007,153,-199.865199887911
+"Cariboo Fire Centre","n_total_all","s1",2008,153,-195.016507465697
+"Cariboo Fire Centre","n_total_all","s1",2009,153,-317.314920546613
+"Cariboo Fire Centre","n_total_all","s1",2010,153,-190.252026912912
+"Cariboo Fire Centre","n_total_all","s1",2011,153,-106.330260144074
+"Cariboo Fire Centre","n_total_all","s1",2012,153,-193.818073981945
+"Cariboo Fire Centre","n_total_all","s1",2013,153,-247.425309010045
+"Cariboo Fire Centre","n_total_all","s1",2014,153,-167.412271235807
+"Cariboo Fire Centre","n_total_all","s1",2015,153,-217.863245584293
+"Cariboo Fire Centre","n_total_all","s1",2016,153,-123.413631811928
+"Cariboo Fire Centre","n_total_all","s1",2017,153,-202.835429860114
+"Cariboo Fire Centre","n_total_all","s1",2018,153,-198.713009807618
+"Cariboo Fire Centre","n_total_all","s1",2019,153,-93.6387316108295
+"Cariboo Fire Centre","n_total_all","s1",2020,153,-102.391873279374
+"Cariboo Fire Centre","n_total_all","s1",2021,153,-207.960890349813
+"Cariboo Fire Centre","n_total_all","s1",2022,153,-193.07245566866
+"Cariboo Fire Centre","n_total_all","s1",2023,153,-218.867606622737
+"Cariboo Fire Centre","n_total_all","s1",2024,153,-178.299588276212
+"Cariboo Fire Centre","n_total_all","s1",2025,153,-210.134956288594
+"Coastal Fire Centre","n_total_all","s1",1998,153,-215.995089271052
+"Coastal Fire Centre","n_total_all","s1",1999,153,-235.188652644829
+"Coastal Fire Centre","n_total_all","s1",2000,153,-202.359021910825
+"Coastal Fire Centre","n_total_all","s1",2001,153,-142.467892174227
+"Coastal Fire Centre","n_total_all","s1",2002,153,-204.883915874814
+"Coastal Fire Centre","n_total_all","s1",2003,153,-262.697395144924
+"Coastal Fire Centre","n_total_all","s1",2004,153,-276.688798806314
+"Coastal Fire Centre","n_total_all","s1",2005,153,-199.830339649455
+"Coastal Fire Centre","n_total_all","s1",2006,153,-273.142396469954
+"Coastal Fire Centre","n_total_all","s1",2007,153,-201.726871096773
+"Coastal Fire Centre","n_total_all","s1",2008,153,-272.65701995369
+"Coastal Fire Centre","n_total_all","s1",2009,153,-340.10119238551
+"Coastal Fire Centre","n_total_all","s1",2010,153,-201.310499102649
+"Coastal Fire Centre","n_total_all","s1",2011,153,-158.663792522594
+"Coastal Fire Centre","n_total_all","s1",2012,153,-227.156972273011
+"Coastal Fire Centre","n_total_all","s1",2013,153,-214.971596877084
+"Coastal Fire Centre","n_total_all","s1",2014,153,-204.483282408856
+"Coastal Fire Centre","n_total_all","s1",2015,153,-233.243247240814
+"Coastal Fire Centre","n_total_all","s1",2016,153,-222.955696857217
+"Coastal Fire Centre","n_total_all","s1",2017,153,-205.17200195198
+"Coastal Fire Centre","n_total_all","s1",2018,153,-240.918758979562
+"Coastal Fire Centre","n_total_all","s1",2019,153,-196.508262156778
+"Coastal Fire Centre","n_total_all","s1",2020,153,-151.279204576863
+"Coastal Fire Centre","n_total_all","s1",2021,153,-229.222574405341
+"Coastal Fire Centre","n_total_all","s1",2022,153,-213.213414862563
+"Coastal Fire Centre","n_total_all","s1",2023,153,-299.750179749703
+"Coastal Fire Centre","n_total_all","s1",2024,153,-192.37461765936
+"Coastal Fire Centre","n_total_all","s1",2025,153,-229.300151029899
+"Kamloops Fire Centre","n_total_all","s1",1998,153,-419.852687935889
+"Kamloops Fire Centre","n_total_all","s1",1999,153,-243.851776302233
+"Kamloops Fire Centre","n_total_all","s1",2000,153,-231.101843170586
+"Kamloops Fire Centre","n_total_all","s1",2001,153,-281.336603647496
+"Kamloops Fire Centre","n_total_all","s1",2002,153,-302.114440299634
+"Kamloops Fire Centre","n_total_all","s1",2003,153,-360.728667305622
+"Kamloops Fire Centre","n_total_all","s1",2004,153,-312.593001356427
+"Kamloops Fire Centre","n_total_all","s1",2005,153,-239.926942611714
+"Kamloops Fire Centre","n_total_all","s1",2006,153,-351.05781900388
+"Kamloops Fire Centre","n_total_all","s1",2007,153,-282.03995873084
+"Kamloops Fire Centre","n_total_all","s1",2008,153,-314.535803752815
+"Kamloops Fire Centre","n_total_all","s1",2009,153,-437.125806153241
+"Kamloops Fire Centre","n_total_all","s1",2010,153,-216.59417318493
+"Kamloops Fire Centre","n_total_all","s1",2011,153,-229.495345164469
+"Kamloops Fire Centre","n_total_all","s1",2012,153,-293.692641848692
+"Kamloops Fire Centre","n_total_all","s1",2013,153,-269.407666869984
+"Kamloops Fire Centre","n_total_all","s1",2014,153,-256.971927710711
+"Kamloops Fire Centre","n_total_all","s1",2015,153,-298.498661410086
+"Kamloops Fire Centre","n_total_all","s1",2016,153,-207.629031651175
+"Kamloops Fire Centre","n_total_all","s1",2017,153,-270.816384074832
+"Kamloops Fire Centre","n_total_all","s1",2018,153,-259.92152492697
+"Kamloops Fire Centre","n_total_all","s1",2019,153,-214.592674021597
+"Kamloops Fire Centre","n_total_all","s1",2020,153,-197.845493195258
+"Kamloops Fire Centre","n_total_all","s1",2021,153,-297.629947411832
+"Kamloops Fire Centre","n_total_all","s1",2022,153,-274.901509020016
+"Kamloops Fire Centre","n_total_all","s1",2023,153,-280.432115874246
+"Kamloops Fire Centre","n_total_all","s1",2024,153,-258.319309748709
+"Kamloops Fire Centre","n_total_all","s1",2025,153,-258.696990138078
+"Northwest Fire Centre","n_total_all","s1",1998,153,-161.453619819522
+"Northwest Fire Centre","n_total_all","s1",1999,153,-106.248618338653
+"Northwest Fire Centre","n_total_all","s1",2000,153,-85.9270688333412
+"Northwest Fire Centre","n_total_all","s1",2001,153,-67.9804058735693
+"Northwest Fire Centre","n_total_all","s1",2002,153,-114.207767015658
+"Northwest Fire Centre","n_total_all","s1",2003,153,-92.2362790049781
+"Northwest Fire Centre","n_total_all","s1",2004,153,-177.283833563562
+"Northwest Fire Centre","n_total_all","s1",2005,153,-79.7045385486365
+"Northwest Fire Centre","n_total_all","s1",2006,153,-128.25464356765
+"Northwest Fire Centre","n_total_all","s1",2007,153,-63.6904206289135
+"Northwest Fire Centre","n_total_all","s1",2008,153,-82.702532991926
+"Northwest Fire Centre","n_total_all","s1",2009,153,-138.912891597861
+"Northwest Fire Centre","n_total_all","s1",2010,153,-158.073234674088
+"Northwest Fire Centre","n_total_all","s1",2011,153,-59.2760392788892
+"Northwest Fire Centre","n_total_all","s1",2012,153,-152.515484142539
+"Northwest Fire Centre","n_total_all","s1",2013,153,-180.475127897286
+"Northwest Fire Centre","n_total_all","s1",2014,153,-134.3112741995
+"Northwest Fire Centre","n_total_all","s1",2015,153,-131.028730438815
+"Northwest Fire Centre","n_total_all","s1",2016,153,-109.646287856978
+"Northwest Fire Centre","n_total_all","s1",2017,153,-76.142928595994
+"Northwest Fire Centre","n_total_all","s1",2018,153,-158.333372880356
+"Northwest Fire Centre","n_total_all","s1",2019,153,-161.652587707648
+"Northwest Fire Centre","n_total_all","s1",2020,153,-63.2913958297504
+"Northwest Fire Centre","n_total_all","s1",2021,153,-90.9020660937016
+"Northwest Fire Centre","n_total_all","s1",2022,153,-179.8184255735
+"Northwest Fire Centre","n_total_all","s1",2023,153,-253.793531389029
+"Northwest Fire Centre","n_total_all","s1",2024,153,-117.37917447599
+"Northwest Fire Centre","n_total_all","s1",2025,153,-95.2217315135783
+"Prince George Fire Centre","n_total_all","s1",1998,153,-384.477892485427
+"Prince George Fire Centre","n_total_all","s1",1999,153,-225.543893755503
+"Prince George Fire Centre","n_total_all","s1",2000,153,-179.162667426283
+"Prince George Fire Centre","n_total_all","s1",2001,153,-173.579403727169
+"Prince George Fire Centre","n_total_all","s1",2002,153,-214.063120430466
+"Prince George Fire Centre","n_total_all","s1",2003,153,-287.732786929563
+"Prince George Fire Centre","n_total_all","s1",2004,153,-280.782095365682
+"Prince George Fire Centre","n_total_all","s1",2005,153,-209.477712119923
+"Prince George Fire Centre","n_total_all","s1",2006,153,-313.451044627419
+"Prince George Fire Centre","n_total_all","s1",2007,153,-212.917455789898
+"Prince George Fire Centre","n_total_all","s1",2008,153,-259.438323165341
+"Prince George Fire Centre","n_total_all","s1",2009,153,-247.997578714378
+"Prince George Fire Centre","n_total_all","s1",2010,153,-269.77119622773
+"Prince George Fire Centre","n_total_all","s1",2011,153,-154.717452208364
+"Prince George Fire Centre","n_total_all","s1",2012,153,-306.824490624926
+"Prince George Fire Centre","n_total_all","s1",2013,153,-282.299231629363
+"Prince George Fire Centre","n_total_all","s1",2014,153,-293.977816906807
+"Prince George Fire Centre","n_total_all","s1",2015,153,-288.486499349369
+"Prince George Fire Centre","n_total_all","s1",2016,153,-210.187758214712
+"Prince George Fire Centre","n_total_all","s1",2017,153,-228.998358905964
+"Prince George Fire Centre","n_total_all","s1",2018,153,-326.464122157075
+"Prince George Fire Centre","n_total_all","s1",2019,153,-170.611481927169
+"Prince George Fire Centre","n_total_all","s1",2020,153,-128.881119021025
+"Prince George Fire Centre","n_total_all","s1",2021,153,-219.100192781134
+"Prince George Fire Centre","n_total_all","s1",2022,153,-238.756416210146
+"Prince George Fire Centre","n_total_all","s1",2023,153,-374.542771287596
+"Prince George Fire Centre","n_total_all","s1",2024,153,-269.862290605866
+"Prince George Fire Centre","n_total_all","s1",2025,153,-254.701499784397
+"Southeast Fire Centre","n_total_all","s1",1998,153,-336.139130812412
+"Southeast Fire Centre","n_total_all","s1",1999,153,-199.75719929936
+"Southeast Fire Centre","n_total_all","s1",2000,153,-291.191516635538
+"Southeast Fire Centre","n_total_all","s1",2001,153,-322.569385093025
+"Southeast Fire Centre","n_total_all","s1",2002,153,-275.667333889373
+"Southeast Fire Centre","n_total_all","s1",2003,153,-293.863740366682
+"Southeast Fire Centre","n_total_all","s1",2004,153,-236.656695820846
+"Southeast Fire Centre","n_total_all","s1",2005,153,-162.086910250643
+"Southeast Fire Centre","n_total_all","s1",2006,153,-307.522729105898
+"Southeast Fire Centre","n_total_all","s1",2007,153,-277.808387538741
+"Southeast Fire Centre","n_total_all","s1",2008,153,-268.373071323498
+"Southeast Fire Centre","n_total_all","s1",2009,153,-318.840703765342
+"Southeast Fire Centre","n_total_all","s1",2010,153,-179.976111323569
+"Southeast Fire Centre","n_total_all","s1",2011,153,-188.718196648712
+"Southeast Fire Centre","n_total_all","s1",2012,153,-202.878370219958
+"Southeast Fire Centre","n_total_all","s1",2013,153,-234.257179895552
+"Southeast Fire Centre","n_total_all","s1",2014,153,-198.91112233081
+"Southeast Fire Centre","n_total_all","s1",2015,153,-316.01699857764
+"Southeast Fire Centre","n_total_all","s1",2016,153,-199.852512096315
+"Southeast Fire Centre","n_total_all","s1",2017,153,-262.080068198498
+"Southeast Fire Centre","n_total_all","s1",2018,153,-238.434559353847
+"Southeast Fire Centre","n_total_all","s1",2019,153,-203.159606985637
+"Southeast Fire Centre","n_total_all","s1",2020,153,-177.86601823935
+"Southeast Fire Centre","n_total_all","s1",2021,153,-276.9950117731
+"Southeast Fire Centre","n_total_all","s1",2022,153,-248.834355889603
+"Southeast Fire Centre","n_total_all","s1",2023,153,-262.44628794649
+"Southeast Fire Centre","n_total_all","s1",2024,153,-237.304947796069
+"Southeast Fire Centre","n_total_all","s1",2025,153,-230.970820647804
+"Cariboo Fire Centre","n_lightning_all","s2",1998,153,-175.97321436239
+"Cariboo Fire Centre","n_lightning_all","s2",1999,153,-109.172818924983
+"Cariboo Fire Centre","n_lightning_all","s2",2000,153,-71.305783808284
+"Cariboo Fire Centre","n_lightning_all","s2",2001,153,-64.9387388663577
+"Cariboo Fire Centre","n_lightning_all","s2",2002,153,-132.794837891578
+"Cariboo Fire Centre","n_lightning_all","s2",2003,153,-215.455844541289
+"Cariboo Fire Centre","n_lightning_all","s2",2004,153,-220.938631608726
+"Cariboo Fire Centre","n_lightning_all","s2",2005,153,-86.5312136217855
+"Cariboo Fire Centre","n_lightning_all","s2",2006,153,-184.616909026117
+"Cariboo Fire Centre","n_lightning_all","s2",2007,153,-132.826466538318
+"Cariboo Fire Centre","n_lightning_all","s2",2008,153,-125.518183166693
+"Cariboo Fire Centre","n_lightning_all","s2",2009,153,-239.979215802084
+"Cariboo Fire Centre","n_lightning_all","s2",2010,153,-134.534349058679
+"Cariboo Fire Centre","n_lightning_all","s2",2011,153,-44.527804396645
+"Cariboo Fire Centre","n_lightning_all","s2",2012,153,-116.337317517758
+"Cariboo Fire Centre","n_lightning_all","s2",2013,153,-187.449259448246
+"Cariboo Fire Centre","n_lightning_all","s2",2014,153,-111.281616516178
+"Cariboo Fire Centre","n_lightning_all","s2",2015,153,-178.984513222467
+"Cariboo Fire Centre","n_lightning_all","s2",2016,153,-88.910539506626
+"Cariboo Fire Centre","n_lightning_all","s2",2017,153,-140.803236233622
+"Cariboo Fire Centre","n_lightning_all","s2",2018,153,-158.013049955041
+"Cariboo Fire Centre","n_lightning_all","s2",2019,153,-59.802975826445
+"Cariboo Fire Centre","n_lightning_all","s2",2020,153,-58.8840714829041
+"Cariboo Fire Centre","n_lightning_all","s2",2021,153,-163.142593135789
+"Cariboo Fire Centre","n_lightning_all","s2",2022,153,-144.805620997292
+"Cariboo Fire Centre","n_lightning_all","s2",2023,153,-202.418944000549
+"Cariboo Fire Centre","n_lightning_all","s2",2024,153,-146.891367384571
+"Cariboo Fire Centre","n_lightning_all","s2",2025,153,-168.693609811833
+"Coastal Fire Centre","n_lightning_all","s2",1998,153,-145.698724111753
+"Coastal Fire Centre","n_lightning_all","s2",1999,153,-78.7670049928233
+"Coastal Fire Centre","n_lightning_all","s2",2000,153,-64.7784383059924
+"Coastal Fire Centre","n_lightning_all","s2",2001,153,-26.081228747113
+"Coastal Fire Centre","n_lightning_all","s2",2002,153,-94.421080998924
+"Coastal Fire Centre","n_lightning_all","s2",2003,153,-111.652950053939
+"Coastal Fire Centre","n_lightning_all","s2",2004,153,-171.22507516099
+"Coastal Fire Centre","n_lightning_all","s2",2005,153,-37.2592888555357
+"Coastal Fire Centre","n_lightning_all","s2",2006,153,-93.6104757793577
+"Coastal Fire Centre","n_lightning_all","s2",2007,153,-50.917183918369
+"Coastal Fire Centre","n_lightning_all","s2",2008,153,-58.3438498443203
+"Coastal Fire Centre","n_lightning_all","s2",2009,153,-225.365700315826
+"Coastal Fire Centre","n_lightning_all","s2",2010,153,-67.9171588253587
+"Coastal Fire Centre","n_lightning_all","s2",2011,153,-28.546340664191
+"Coastal Fire Centre","n_lightning_all","s2",2012,153,-102.479213637074
+"Coastal Fire Centre","n_lightning_all","s2",2013,153,-125.896230643391
+"Coastal Fire Centre","n_lightning_all","s2",2014,153,-79.1647342715674
+"Coastal Fire Centre","n_lightning_all","s2",2015,153,-125.256049777856
+"Coastal Fire Centre","n_lightning_all","s2",2016,153,-96.184712483073
+"Coastal Fire Centre","n_lightning_all","s2",2017,153,-43.0033793782448
+"Coastal Fire Centre","n_lightning_all","s2",2018,153,-123.00734712751
+"Coastal Fire Centre","n_lightning_all","s2",2019,153,-86.5145711679458
+"Coastal Fire Centre","n_lightning_all","s2",2020,153,-43.1662624454409
+"Coastal Fire Centre","n_lightning_all","s2",2021,153,-81.4167063601885
+"Coastal Fire Centre","n_lightning_all","s2",2022,153,-138.708683256535
+"Coastal Fire Centre","n_lightning_all","s2",2023,153,-189.611943265575
+"Coastal Fire Centre","n_lightning_all","s2",2024,153,-79.286833786339
+"Coastal Fire Centre","n_lightning_all","s2",2025,153,-106.924502209751
+"Kamloops Fire Centre","n_lightning_all","s2",1998,153,-417.638511796326
+"Kamloops Fire Centre","n_lightning_all","s2",1999,153,-120.138016137867
+"Kamloops Fire Centre","n_lightning_all","s2",2000,153,-119.916422592377
+"Kamloops Fire Centre","n_lightning_all","s2",2001,153,-163.053765144968
+"Kamloops Fire Centre","n_lightning_all","s2",2002,153,-175.251125023211
+"Kamloops Fire Centre","n_lightning_all","s2",2003,153,-225.807222975689
+"Kamloops Fire Centre","n_lightning_all","s2",2004,153,-246.181254692034
+"Kamloops Fire Centre","n_lightning_all","s2",2005,153,-109.293847054377
+"Kamloops Fire Centre","n_lightning_all","s2",2006,153,-263.349768413954
+"Kamloops Fire Centre","n_lightning_all","s2",2007,153,-129.407148136271
+"Kamloops Fire Centre","n_lightning_all","s2",2008,153,-179.280205511887
+"Kamloops Fire Centre","n_lightning_all","s2",2009,153,-326.318436170467
+"Kamloops Fire Centre","n_lightning_all","s2",2010,153,-133.735123235298
+"Kamloops Fire Centre","n_lightning_all","s2",2011,153,-103.080761796056
+"Kamloops Fire Centre","n_lightning_all","s2",2012,153,-186.857514965659
+"Kamloops Fire Centre","n_lightning_all","s2",2013,153,-172.286571644683
+"Kamloops Fire Centre","n_lightning_all","s2",2014,153,-159.177003579882
+"Kamloops Fire Centre","n_lightning_all","s2",2015,153,-214.340614402123
+"Kamloops Fire Centre","n_lightning_all","s2",2016,153,-133.318147366053
+"Kamloops Fire Centre","n_lightning_all","s2",2017,153,-125.986593448082
+"Kamloops Fire Centre","n_lightning_all","s2",2018,153,-181.107096021955
+"Kamloops Fire Centre","n_lightning_all","s2",2019,153,-131.869071527537
+"Kamloops Fire Centre","n_lightning_all","s2",2020,153,-108.17617517166
+"Kamloops Fire Centre","n_lightning_all","s2",2021,153,-177.136847965447
+"Kamloops Fire Centre","n_lightning_all","s2",2022,153,-216.898881692152
+"Kamloops Fire Centre","n_lightning_all","s2",2023,153,-251.372045058881
+"Kamloops Fire Centre","n_lightning_all","s2",2024,153,-183.297066337071
+"Kamloops Fire Centre","n_lightning_all","s2",2025,153,-162.112786138475
+"Northwest Fire Centre","n_lightning_all","s2",1998,153,-100.828256012784
+"Northwest Fire Centre","n_lightning_all","s2",1999,153,-63.7884176428723
+"Northwest Fire Centre","n_lightning_all","s2",2000,153,-33.241950693486
+"Northwest Fire Centre","n_lightning_all","s2",2001,153,-28.1665154341679
+"Northwest Fire Centre","n_lightning_all","s2",2002,153,-32.3820589099928
+"Northwest Fire Centre","n_lightning_all","s2",2003,153,-39.5241934005158
+"Northwest Fire Centre","n_lightning_all","s2",2004,153,-144.32231782302
+"Northwest Fire Centre","n_lightning_all","s2",2005,153,-22.9546620138999
+"Northwest Fire Centre","n_lightning_all","s2",2006,153,-43.3228356103509
+"Northwest Fire Centre","n_lightning_all","s2",2007,153,-17.4042461309219
+"Northwest Fire Centre","n_lightning_all","s2",2008,153,-40.4516228660809
+"Northwest Fire Centre","n_lightning_all","s2",2009,153,-96.4008041839302
+"Northwest Fire Centre","n_lightning_all","s2",2010,153,-91.9021348438517
+"Northwest Fire Centre","n_lightning_all","s2",2011,153,-28.9625975908533
+"Northwest Fire Centre","n_lightning_all","s2",2012,153,-88.5813275021041
+"Northwest Fire Centre","n_lightning_all","s2",2013,153,-131.792663010623
+"Northwest Fire Centre","n_lightning_all","s2",2014,153,-71.3616792162806
+"Northwest Fire Centre","n_lightning_all","s2",2015,153,-94.896286061539
+"Northwest Fire Centre","n_lightning_all","s2",2016,153,-65.7461860257776
+"Northwest Fire Centre","n_lightning_all","s2",2017,153,-47.3670105796985
+"Northwest Fire Centre","n_lightning_all","s2",2018,153,-105.024607182914
+"Northwest Fire Centre","n_lightning_all","s2",2019,153,-113.471254874582
+"Northwest Fire Centre","n_lightning_all","s2",2020,153,-19.3766758629981
+"Northwest Fire Centre","n_lightning_all","s2",2021,153,-65.8287217308969
+"Northwest Fire Centre","n_lightning_all","s2",2022,153,-144.141756955395
+"Northwest Fire Centre","n_lightning_all","s2",2023,153,-205.76239435452
+"Northwest Fire Centre","n_lightning_all","s2",2024,153,-76.0596965437579
+"Northwest Fire Centre","n_lightning_all","s2",2025,153,-45.5385170197241
+"Prince George Fire Centre","n_lightning_all","s2",1998,153,-323.802474839022
+"Prince George Fire Centre","n_lightning_all","s2",1999,153,-145.361946409337
+"Prince George Fire Centre","n_lightning_all","s2",2000,153,-113.328813199324
+"Prince George Fire Centre","n_lightning_all","s2",2001,153,-100.059882457277
+"Prince George Fire Centre","n_lightning_all","s2",2002,153,-118.618026793272
+"Prince George Fire Centre","n_lightning_all","s2",2003,153,-202.395245707871
+"Prince George Fire Centre","n_lightning_all","s2",2004,153,-202.822276190621
+"Prince George Fire Centre","n_lightning_all","s2",2005,153,-149.832605649976
+"Prince George Fire Centre","n_lightning_all","s2",2006,153,-207.623258448859
+"Prince George Fire Centre","n_lightning_all","s2",2007,153,-139.668620247507
+"Prince George Fire Centre","n_lightning_all","s2",2008,153,-181.535648067002
+"Prince George Fire Centre","n_lightning_all","s2",2009,153,-183.372193978986
+"Prince George Fire Centre","n_lightning_all","s2",2010,153,-203.208219780212
+"Prince George Fire Centre","n_lightning_all","s2",2011,153,-89.2476303744576
+"Prince George Fire Centre","n_lightning_all","s2",2012,153,-191.511040480114
+"Prince George Fire Centre","n_lightning_all","s2",2013,153,-213.82741316214
+"Prince George Fire Centre","n_lightning_all","s2",2014,153,-193.051681421001
+"Prince George Fire Centre","n_lightning_all","s2",2015,153,-244.545624908813
+"Prince George Fire Centre","n_lightning_all","s2",2016,153,-140.265854975529
+"Prince George Fire Centre","n_lightning_all","s2",2017,153,-167.62304726581
+"Prince George Fire Centre","n_lightning_all","s2",2018,153,-229.141426828453
+"Prince George Fire Centre","n_lightning_all","s2",2019,153,-111.631505097142
+"Prince George Fire Centre","n_lightning_all","s2",2020,153,-67.5569026634363
+"Prince George Fire Centre","n_lightning_all","s2",2021,153,-169.622113921447
+"Prince George Fire Centre","n_lightning_all","s2",2022,153,-198.416469862838
+"Prince George Fire Centre","n_lightning_all","s2",2023,153,-362.551526576337
+"Prince George Fire Centre","n_lightning_all","s2",2024,153,-234.582915864565
+"Prince George Fire Centre","n_lightning_all","s2",2025,153,-200.770757048316
+"Southeast Fire Centre","n_lightning_all","s2",1998,153,-343.795159395199
+"Southeast Fire Centre","n_lightning_all","s2",1999,153,-128.251195220744
+"Southeast Fire Centre","n_lightning_all","s2",2000,153,-231.647051089295
+"Southeast Fire Centre","n_lightning_all","s2",2001,153,-218.886444380729
+"Southeast Fire Centre","n_lightning_all","s2",2002,153,-210.179150253525
+"Southeast Fire Centre","n_lightning_all","s2",2003,153,-231.822786312017
+"Southeast Fire Centre","n_lightning_all","s2",2004,153,-193.665363488512
+"Southeast Fire Centre","n_lightning_all","s2",2005,153,-94.4846232734668
+"Southeast Fire Centre","n_lightning_all","s2",2006,153,-256.172303225286
+"Southeast Fire Centre","n_lightning_all","s2",2007,153,-180.413751848286
+"Southeast Fire Centre","n_lightning_all","s2",2008,153,-177.200733406268
+"Southeast Fire Centre","n_lightning_all","s2",2009,153,-247.708811403982
+"Southeast Fire Centre","n_lightning_all","s2",2010,153,-137.868454879333
+"Southeast Fire Centre","n_lightning_all","s2",2011,153,-111.137760746567
+"Southeast Fire Centre","n_lightning_all","s2",2012,153,-138.743557945131
+"Southeast Fire Centre","n_lightning_all","s2",2013,153,-190.699968376296
+"Southeast Fire Centre","n_lightning_all","s2",2014,153,-148.110257768707
+"Southeast Fire Centre","n_lightning_all","s2",2015,153,-249.253721892302
+"Southeast Fire Centre","n_lightning_all","s2",2016,153,-144.778834054117
+"Southeast Fire Centre","n_lightning_all","s2",2017,153,-190.312022453958
+"Southeast Fire Centre","n_lightning_all","s2",2018,153,-185.339019079289
+"Southeast Fire Centre","n_lightning_all","s2",2019,153,-143.545742673587
+"Southeast Fire Centre","n_lightning_all","s2",2020,153,-118.613272139001
+"Southeast Fire Centre","n_lightning_all","s2",2021,153,-218.646423951335
+"Southeast Fire Centre","n_lightning_all","s2",2022,153,-219.161669155556
+"Southeast Fire Centre","n_lightning_all","s2",2023,153,-251.673210236101
+"Southeast Fire Centre","n_lightning_all","s2",2024,153,-190.396763505938
+"Southeast Fire Centre","n_lightning_all","s2",2025,153,-176.382456489886
+"Cariboo Fire Centre","n_total_all","s2",1998,153,-263.474537831343
+"Cariboo Fire Centre","n_total_all","s2",1999,153,-161.3082725843
+"Cariboo Fire Centre","n_total_all","s2",2000,153,-140.682300783333
+"Cariboo Fire Centre","n_total_all","s2",2001,153,-218.183877397525
+"Cariboo Fire Centre","n_total_all","s2",2002,153,-243.341834006153
+"Cariboo Fire Centre","n_total_all","s2",2003,153,-313.192612995775
+"Cariboo Fire Centre","n_total_all","s2",2004,153,-268.833661365064
+"Cariboo Fire Centre","n_total_all","s2",2005,153,-130.670074260469
+"Cariboo Fire Centre","n_total_all","s2",2006,153,-261.989038203743
+"Cariboo Fire Centre","n_total_all","s2",2007,153,-201.952026377402
+"Cariboo Fire Centre","n_total_all","s2",2008,153,-193.941476503178
+"Cariboo Fire Centre","n_total_all","s2",2009,153,-317.92469841252
+"Cariboo Fire Centre","n_total_all","s2",2010,153,-189.775560071879
+"Cariboo Fire Centre","n_total_all","s2",2011,153,-105.552697531564
+"Cariboo Fire Centre","n_total_all","s2",2012,153,-194.152606399731
+"Cariboo Fire Centre","n_total_all","s2",2013,153,-236.144319525389
+"Cariboo Fire Centre","n_total_all","s2",2014,153,-167.094400756089
+"Cariboo Fire Centre","n_total_all","s2",2015,153,-221.202906457237
+"Cariboo Fire Centre","n_total_all","s2",2016,153,-124.925919196619
+"Cariboo Fire Centre","n_total_all","s2",2017,153,-202.00748583055
+"Cariboo Fire Centre","n_total_all","s2",2018,153,-201.718965715339
+"Cariboo Fire Centre","n_total_all","s2",2019,153,-93.7261287690806
+"Cariboo Fire Centre","n_total_all","s2",2020,153,-103.407292607085
+"Cariboo Fire Centre","n_total_all","s2",2021,153,-209.527629348798
+"Cariboo Fire Centre","n_total_all","s2",2022,153,-193.465946501178
+"Cariboo Fire Centre","n_total_all","s2",2023,153,-222.086885875928
+"Cariboo Fire Centre","n_total_all","s2",2024,153,-179.969266229298
+"Cariboo Fire Centre","n_total_all","s2",2025,153,-212.276310617368
+"Coastal Fire Centre","n_total_all","s2",1998,153,-218.285990703584
+"Coastal Fire Centre","n_total_all","s2",1999,153,-229.944446937887
+"Coastal Fire Centre","n_total_all","s2",2000,153,-200.910316573922
+"Coastal Fire Centre","n_total_all","s2",2001,153,-142.956246406555
+"Coastal Fire Centre","n_total_all","s2",2002,153,-206.855744805487
+"Coastal Fire Centre","n_total_all","s2",2003,153,-264.036095158548
+"Coastal Fire Centre","n_total_all","s2",2004,153,-282.407950185694
+"Coastal Fire Centre","n_total_all","s2",2005,153,-200.183987556201
+"Coastal Fire Centre","n_total_all","s2",2006,153,-272.220173795413
+"Coastal Fire Centre","n_total_all","s2",2007,153,-202.584875802515
+"Coastal Fire Centre","n_total_all","s2",2008,153,-272.381504254613
+"Coastal Fire Centre","n_total_all","s2",2009,153,-345.333953846743
+"Coastal Fire Centre","n_total_all","s2",2010,153,-203.704801621237
+"Coastal Fire Centre","n_total_all","s2",2011,153,-159.28670268135
+"Coastal Fire Centre","n_total_all","s2",2012,153,-231.223462123075
+"Coastal Fire Centre","n_total_all","s2",2013,153,-218.184149147105
+"Coastal Fire Centre","n_total_all","s2",2014,153,-204.506668070097
+"Coastal Fire Centre","n_total_all","s2",2015,153,-234.471688803132
+"Coastal Fire Centre","n_total_all","s2",2016,153,-224.718547670487
+"Coastal Fire Centre","n_total_all","s2",2017,153,-200.172389099425
+"Coastal Fire Centre","n_total_all","s2",2018,153,-248.181514648792
+"Coastal Fire Centre","n_total_all","s2",2019,153,-198.240918710587
+"Coastal Fire Centre","n_total_all","s2",2020,153,-154.151724442223
+"Coastal Fire Centre","n_total_all","s2",2021,153,-231.338936204656
+"Coastal Fire Centre","n_total_all","s2",2022,153,-216.614785606282
+"Coastal Fire Centre","n_total_all","s2",2023,153,-307.044601954684
+"Coastal Fire Centre","n_total_all","s2",2024,153,-192.97471477783
+"Coastal Fire Centre","n_total_all","s2",2025,153,-232.448513571769
+"Kamloops Fire Centre","n_total_all","s2",1998,153,-429.484570398689
+"Kamloops Fire Centre","n_total_all","s2",1999,153,-243.551797068922
+"Kamloops Fire Centre","n_total_all","s2",2000,153,-232.62305280754
+"Kamloops Fire Centre","n_total_all","s2",2001,153,-282.860458560694
+"Kamloops Fire Centre","n_total_all","s2",2002,153,-305.589607303157
+"Kamloops Fire Centre","n_total_all","s2",2003,153,-363.879731681653
+"Kamloops Fire Centre","n_total_all","s2",2004,153,-315.048253566462
+"Kamloops Fire Centre","n_total_all","s2",2005,153,-241.483816529724
+"Kamloops Fire Centre","n_total_all","s2",2006,153,-354.603604428867
+"Kamloops Fire Centre","n_total_all","s2",2007,153,-284.926209839813
+"Kamloops Fire Centre","n_total_all","s2",2008,153,-318.693108659142
+"Kamloops Fire Centre","n_total_all","s2",2009,153,-432.584258589271
+"Kamloops Fire Centre","n_total_all","s2",2010,153,-219.348592040065
+"Kamloops Fire Centre","n_total_all","s2",2011,153,-230.77036421097
+"Kamloops Fire Centre","n_total_all","s2",2012,153,-295.711431567489
+"Kamloops Fire Centre","n_total_all","s2",2013,153,-268.597999615875
+"Kamloops Fire Centre","n_total_all","s2",2014,153,-258.773429324465
+"Kamloops Fire Centre","n_total_all","s2",2015,153,-299.449610306315
+"Kamloops Fire Centre","n_total_all","s2",2016,153,-209.773756951646
+"Kamloops Fire Centre","n_total_all","s2",2017,153,-268.064447029704
+"Kamloops Fire Centre","n_total_all","s2",2018,153,-263.825935108769
+"Kamloops Fire Centre","n_total_all","s2",2019,153,-216.77443538158
+"Kamloops Fire Centre","n_total_all","s2",2020,153,-199.628969046589
+"Kamloops Fire Centre","n_total_all","s2",2021,153,-294.792888835679
+"Kamloops Fire Centre","n_total_all","s2",2022,153,-273.68836606745
+"Kamloops Fire Centre","n_total_all","s2",2023,153,-283.577019217324
+"Kamloops Fire Centre","n_total_all","s2",2024,153,-262.624616243451
+"Kamloops Fire Centre","n_total_all","s2",2025,153,-261.789698985849
+"Northwest Fire Centre","n_total_all","s2",1998,153,-161.382633218984
+"Northwest Fire Centre","n_total_all","s2",1999,153,-111.17358461782
+"Northwest Fire Centre","n_total_all","s2",2000,153,-84.2965482133492
+"Northwest Fire Centre","n_total_all","s2",2001,153,-67.7237847171986
+"Northwest Fire Centre","n_total_all","s2",2002,153,-114.366811345622
+"Northwest Fire Centre","n_total_all","s2",2003,153,-92.611047489921
+"Northwest Fire Centre","n_total_all","s2",2004,153,-179.771167688507
+"Northwest Fire Centre","n_total_all","s2",2005,153,-79.1307952284529
+"Northwest Fire Centre","n_total_all","s2",2006,153,-128.089955611695
+"Northwest Fire Centre","n_total_all","s2",2007,153,-62.6558312314975
+"Northwest Fire Centre","n_total_all","s2",2008,153,-84.3952068725681
+"Northwest Fire Centre","n_total_all","s2",2009,153,-142.160473696108
+"Northwest Fire Centre","n_total_all","s2",2010,153,-154.037323148097
+"Northwest Fire Centre","n_total_all","s2",2011,153,-58.7827756352483
+"Northwest Fire Centre","n_total_all","s2",2012,153,-153.777834936544
+"Northwest Fire Centre","n_total_all","s2",2013,153,-181.728929615446
+"Northwest Fire Centre","n_total_all","s2",2014,153,-135.561889111416
+"Northwest Fire Centre","n_total_all","s2",2015,153,-131.847688566794
+"Northwest Fire Centre","n_total_all","s2",2016,153,-109.044719630695
+"Northwest Fire Centre","n_total_all","s2",2017,153,-77.1917561975954
+"Northwest Fire Centre","n_total_all","s2",2018,153,-159.801888309707
+"Northwest Fire Centre","n_total_all","s2",2019,153,-159.836715403912
+"Northwest Fire Centre","n_total_all","s2",2020,153,-63.647181175656
+"Northwest Fire Centre","n_total_all","s2",2021,153,-90.1670368208129
+"Northwest Fire Centre","n_total_all","s2",2022,153,-182.015486706867
+"Northwest Fire Centre","n_total_all","s2",2023,153,-253.703036514003
+"Northwest Fire Centre","n_total_all","s2",2024,153,-117.604106885111
+"Northwest Fire Centre","n_total_all","s2",2025,153,-95.1993213924456
+"Prince George Fire Centre","n_total_all","s2",1998,153,-388.641334116995
+"Prince George Fire Centre","n_total_all","s2",1999,153,-229.561846852309
+"Prince George Fire Centre","n_total_all","s2",2000,153,-180.780291063561
+"Prince George Fire Centre","n_total_all","s2",2001,153,-175.55269938309
+"Prince George Fire Centre","n_total_all","s2",2002,153,-217.52830975602
+"Prince George Fire Centre","n_total_all","s2",2003,153,-289.48741314967
+"Prince George Fire Centre","n_total_all","s2",2004,153,-280.274991316601
+"Prince George Fire Centre","n_total_all","s2",2005,153,-210.285643119307
+"Prince George Fire Centre","n_total_all","s2",2006,153,-321.675485790891
+"Prince George Fire Centre","n_total_all","s2",2007,153,-218.495254248741
+"Prince George Fire Centre","n_total_all","s2",2008,153,-264.675553419365
+"Prince George Fire Centre","n_total_all","s2",2009,153,-253.44509934033
+"Prince George Fire Centre","n_total_all","s2",2010,153,-273.421403452884
+"Prince George Fire Centre","n_total_all","s2",2011,153,-155.835256825797
+"Prince George Fire Centre","n_total_all","s2",2012,153,-306.107430820573
+"Prince George Fire Centre","n_total_all","s2",2013,153,-284.882047159697
+"Prince George Fire Centre","n_total_all","s2",2014,153,-297.098648815484
+"Prince George Fire Centre","n_total_all","s2",2015,153,-289.124225743679
+"Prince George Fire Centre","n_total_all","s2",2016,153,-210.539954708585
+"Prince George Fire Centre","n_total_all","s2",2017,153,-230.978775406433
+"Prince George Fire Centre","n_total_all","s2",2018,153,-328.016884056148
+"Prince George Fire Centre","n_total_all","s2",2019,153,-172.549325759742
+"Prince George Fire Centre","n_total_all","s2",2020,153,-131.302625840942
+"Prince George Fire Centre","n_total_all","s2",2021,153,-219.737235711513
+"Prince George Fire Centre","n_total_all","s2",2022,153,-242.780357625342
+"Prince George Fire Centre","n_total_all","s2",2023,153,-377.248064912551
+"Prince George Fire Centre","n_total_all","s2",2024,153,-270.059766467865
+"Prince George Fire Centre","n_total_all","s2",2025,153,-255.659129733643
+"Southeast Fire Centre","n_total_all","s2",1998,153,-340.83939756533
+"Southeast Fire Centre","n_total_all","s2",1999,153,-200.027597553493
+"Southeast Fire Centre","n_total_all","s2",2000,153,-293.874508687952
+"Southeast Fire Centre","n_total_all","s2",2001,153,-324.076826075303
+"Southeast Fire Centre","n_total_all","s2",2002,153,-278.032903721452
+"Southeast Fire Centre","n_total_all","s2",2003,153,-294.770560873794
+"Southeast Fire Centre","n_total_all","s2",2004,153,-236.534768143001
+"Southeast Fire Centre","n_total_all","s2",2005,153,-163.507146570766
+"Southeast Fire Centre","n_total_all","s2",2006,153,-308.203346361168
+"Southeast Fire Centre","n_total_all","s2",2007,153,-277.793135028429
+"Southeast Fire Centre","n_total_all","s2",2008,153,-269.467602010591
+"Southeast Fire Centre","n_total_all","s2",2009,153,-317.269736394872
+"Southeast Fire Centre","n_total_all","s2",2010,153,-182.315195698146
+"Southeast Fire Centre","n_total_all","s2",2011,153,-189.726834590372
+"Southeast Fire Centre","n_total_all","s2",2012,153,-205.110971505755
+"Southeast Fire Centre","n_total_all","s2",2013,153,-234.058372941481
+"Southeast Fire Centre","n_total_all","s2",2014,153,-199.810751088916
+"Southeast Fire Centre","n_total_all","s2",2015,153,-317.175579473208
+"Southeast Fire Centre","n_total_all","s2",2016,153,-200.937812525518
+"Southeast Fire Centre","n_total_all","s2",2017,153,-263.84469045262
+"Southeast Fire Centre","n_total_all","s2",2018,153,-239.159396209204
+"Southeast Fire Centre","n_total_all","s2",2019,153,-204.047458277974
+"Southeast Fire Centre","n_total_all","s2",2020,153,-178.365555241973
+"Southeast Fire Centre","n_total_all","s2",2021,153,-275.499572320073
+"Southeast Fire Centre","n_total_all","s2",2022,153,-246.826076174696
+"Southeast Fire Centre","n_total_all","s2",2023,153,-263.442615931929
+"Southeast Fire Centre","n_total_all","s2",2024,153,-238.724940046701
+"Southeast Fire Centre","n_total_all","s2",2025,153,-232.24146144509
+"Cariboo Fire Centre","n_lightning_all","s3",1998,153,-171.804747834997
+"Cariboo Fire Centre","n_lightning_all","s3",1999,153,-109.450970148623
+"Cariboo Fire Centre","n_lightning_all","s3",2000,153,-72.6263510340691
+"Cariboo Fire Centre","n_lightning_all","s3",2001,153,-65.6223953524076
+"Cariboo Fire Centre","n_lightning_all","s3",2002,153,-131.708218073086
+"Cariboo Fire Centre","n_lightning_all","s3",2003,153,-215.235767252353
+"Cariboo Fire Centre","n_lightning_all","s3",2004,153,-224.556200477517
+"Cariboo Fire Centre","n_lightning_all","s3",2005,153,-86.7524833290127
+"Cariboo Fire Centre","n_lightning_all","s3",2006,153,-184.234562755603
+"Cariboo Fire Centre","n_lightning_all","s3",2007,153,-132.899198647181
+"Cariboo Fire Centre","n_lightning_all","s3",2008,153,-125.918176559575
+"Cariboo Fire Centre","n_lightning_all","s3",2009,153,-238.955721719752
+"Cariboo Fire Centre","n_lightning_all","s3",2010,153,-131.913421153798
+"Cariboo Fire Centre","n_lightning_all","s3",2011,153,-44.5911021534368
+"Cariboo Fire Centre","n_lightning_all","s3",2012,153,-116.902210099791
+"Cariboo Fire Centre","n_lightning_all","s3",2013,153,-193.052413718933
+"Cariboo Fire Centre","n_lightning_all","s3",2014,153,-111.349500438702
+"Cariboo Fire Centre","n_lightning_all","s3",2015,153,-178.548321090802
+"Cariboo Fire Centre","n_lightning_all","s3",2016,153,-88.6773705262004
+"Cariboo Fire Centre","n_lightning_all","s3",2017,153,-142.603342174648
+"Cariboo Fire Centre","n_lightning_all","s3",2018,153,-156.236918760661
+"Cariboo Fire Centre","n_lightning_all","s3",2019,153,-60.4305596539722
+"Cariboo Fire Centre","n_lightning_all","s3",2020,153,-58.8498946547533
+"Cariboo Fire Centre","n_lightning_all","s3",2021,153,-161.534127911074
+"Cariboo Fire Centre","n_lightning_all","s3",2022,153,-145.86129523206
+"Cariboo Fire Centre","n_lightning_all","s3",2023,153,-199.977386321552
+"Cariboo Fire Centre","n_lightning_all","s3",2024,153,-146.461266263933
+"Cariboo Fire Centre","n_lightning_all","s3",2025,153,-168.738708011453
+"Coastal Fire Centre","n_lightning_all","s3",1998,153,-146.143180871387
+"Coastal Fire Centre","n_lightning_all","s3",1999,153,-76.3628975052852
+"Coastal Fire Centre","n_lightning_all","s3",2000,153,-64.8607944848649
+"Coastal Fire Centre","n_lightning_all","s3",2001,153,-26.9486191544344
+"Coastal Fire Centre","n_lightning_all","s3",2002,153,-94.4348469154851
+"Coastal Fire Centre","n_lightning_all","s3",2003,153,-111.344716246815
+"Coastal Fire Centre","n_lightning_all","s3",2004,153,-173.466879266292
+"Coastal Fire Centre","n_lightning_all","s3",2005,153,-37.8382272226136
+"Coastal Fire Centre","n_lightning_all","s3",2006,153,-95.9486293787729
+"Coastal Fire Centre","n_lightning_all","s3",2007,153,-51.1624671293249
+"Coastal Fire Centre","n_lightning_all","s3",2008,153,-58.8923969029508
+"Coastal Fire Centre","n_lightning_all","s3",2009,153,-228.367581335352
+"Coastal Fire Centre","n_lightning_all","s3",2010,153,-68.3510608489006
+"Coastal Fire Centre","n_lightning_all","s3",2011,153,-28.8326933811418
+"Coastal Fire Centre","n_lightning_all","s3",2012,153,-102.382450363047
+"Coastal Fire Centre","n_lightning_all","s3",2013,153,-126.37240076371
+"Coastal Fire Centre","n_lightning_all","s3",2014,153,-79.0549949153125
+"Coastal Fire Centre","n_lightning_all","s3",2015,153,-125.292239474351
+"Coastal Fire Centre","n_lightning_all","s3",2016,153,-96.0882015087987
+"Coastal Fire Centre","n_lightning_all","s3",2017,153,-42.5214529418054
+"Coastal Fire Centre","n_lightning_all","s3",2018,153,-123.412789147557
+"Coastal Fire Centre","n_lightning_all","s3",2019,153,-86.9916216429467
+"Coastal Fire Centre","n_lightning_all","s3",2020,153,-43.3878758737082
+"Coastal Fire Centre","n_lightning_all","s3",2021,153,-80.8277123143647
+"Coastal Fire Centre","n_lightning_all","s3",2022,153,-139.333091456654
+"Coastal Fire Centre","n_lightning_all","s3",2023,153,-190.735102973567
+"Coastal Fire Centre","n_lightning_all","s3",2024,153,-79.2043375227519
+"Coastal Fire Centre","n_lightning_all","s3",2025,153,-107.458314615954
+"Kamloops Fire Centre","n_lightning_all","s3",1998,153,-419.752003576501
+"Kamloops Fire Centre","n_lightning_all","s3",1999,153,-121.794486545621
+"Kamloops Fire Centre","n_lightning_all","s3",2000,153,-120.805598586022
+"Kamloops Fire Centre","n_lightning_all","s3",2001,153,-163.399291151243
+"Kamloops Fire Centre","n_lightning_all","s3",2002,153,-176.445796636868
+"Kamloops Fire Centre","n_lightning_all","s3",2003,153,-226.06645069281
+"Kamloops Fire Centre","n_lightning_all","s3",2004,153,-250.999304001836
+"Kamloops Fire Centre","n_lightning_all","s3",2005,153,-110.857633203009
+"Kamloops Fire Centre","n_lightning_all","s3",2006,153,-264.722214046614
+"Kamloops Fire Centre","n_lightning_all","s3",2007,153,-128.454105953122
+"Kamloops Fire Centre","n_lightning_all","s3",2008,153,-179.32068986008
+"Kamloops Fire Centre","n_lightning_all","s3",2009,153,-326.648196104845
+"Kamloops Fire Centre","n_lightning_all","s3",2010,153,-134.271909932106
+"Kamloops Fire Centre","n_lightning_all","s3",2011,153,-104.70532145774
+"Kamloops Fire Centre","n_lightning_all","s3",2012,153,-186.848367826281
+"Kamloops Fire Centre","n_lightning_all","s3",2013,153,-172.595093083095
+"Kamloops Fire Centre","n_lightning_all","s3",2014,153,-159.250036623009
+"Kamloops Fire Centre","n_lightning_all","s3",2015,153,-215.334991014525
+"Kamloops Fire Centre","n_lightning_all","s3",2016,153,-133.964400670849
+"Kamloops Fire Centre","n_lightning_all","s3",2017,153,-125.339158012891
+"Kamloops Fire Centre","n_lightning_all","s3",2018,153,-183.671492416035
+"Kamloops Fire Centre","n_lightning_all","s3",2019,153,-133.659595164926
+"Kamloops Fire Centre","n_lightning_all","s3",2020,153,-109.297596646092
+"Kamloops Fire Centre","n_lightning_all","s3",2021,153,-177.300645399551
+"Kamloops Fire Centre","n_lightning_all","s3",2022,153,-217.672090627263
+"Kamloops Fire Centre","n_lightning_all","s3",2023,153,-251.305206718372
+"Kamloops Fire Centre","n_lightning_all","s3",2024,153,-182.279648185086
+"Kamloops Fire Centre","n_lightning_all","s3",2025,153,-161.544025033657
+"Northwest Fire Centre","n_lightning_all","s3",1998,153,-99.1230879444863
+"Northwest Fire Centre","n_lightning_all","s3",1999,153,-64.1539870531676
+"Northwest Fire Centre","n_lightning_all","s3",2000,153,-33.6063771408635
+"Northwest Fire Centre","n_lightning_all","s3",2001,153,-28.292747329013
+"Northwest Fire Centre","n_lightning_all","s3",2002,153,-31.3171499013598
+"Northwest Fire Centre","n_lightning_all","s3",2003,153,-39.3951063105282
+"Northwest Fire Centre","n_lightning_all","s3",2004,153,-143.942577078637
+"Northwest Fire Centre","n_lightning_all","s3",2005,153,-22.6054007268979
+"Northwest Fire Centre","n_lightning_all","s3",2006,153,-43.3385132977833
+"Northwest Fire Centre","n_lightning_all","s3",2007,153,-17.6929522388097
+"Northwest Fire Centre","n_lightning_all","s3",2008,153,-40.7384267828326
+"Northwest Fire Centre","n_lightning_all","s3",2009,153,-95.1430154055981
+"Northwest Fire Centre","n_lightning_all","s3",2010,153,-96.7462696308213
+"Northwest Fire Centre","n_lightning_all","s3",2011,153,-28.7942833161471
+"Northwest Fire Centre","n_lightning_all","s3",2012,153,-88.0038259518918
+"Northwest Fire Centre","n_lightning_all","s3",2013,153,-131.648626319853
+"Northwest Fire Centre","n_lightning_all","s3",2014,153,-70.8757355930539
+"Northwest Fire Centre","n_lightning_all","s3",2015,153,-95.5737196087565
+"Northwest Fire Centre","n_lightning_all","s3",2016,153,-65.1900084825475
+"Northwest Fire Centre","n_lightning_all","s3",2017,153,-48.0881398855404
+"Northwest Fire Centre","n_lightning_all","s3",2018,153,-110.22616585192
+"Northwest Fire Centre","n_lightning_all","s3",2019,153,-113.988045443702
+"Northwest Fire Centre","n_lightning_all","s3",2020,153,-19.6639437099605
+"Northwest Fire Centre","n_lightning_all","s3",2021,153,-66.3789665595121
+"Northwest Fire Centre","n_lightning_all","s3",2022,153,-138.445208666593
+"Northwest Fire Centre","n_lightning_all","s3",2023,153,-206.611933877407
+"Northwest Fire Centre","n_lightning_all","s3",2024,153,-76.9754320402009
+"Northwest Fire Centre","n_lightning_all","s3",2025,153,-45.3728444149914
+"Prince George Fire Centre","n_lightning_all","s3",1998,153,-320.191219388725
+"Prince George Fire Centre","n_lightning_all","s3",1999,153,-143.759386543977
+"Prince George Fire Centre","n_lightning_all","s3",2000,153,-114.008160406737
+"Prince George Fire Centre","n_lightning_all","s3",2001,153,-100.359351302343
+"Prince George Fire Centre","n_lightning_all","s3",2002,153,-118.155038391959
+"Prince George Fire Centre","n_lightning_all","s3",2003,153,-202.560072185072
+"Prince George Fire Centre","n_lightning_all","s3",2004,153,-204.797901833753
+"Prince George Fire Centre","n_lightning_all","s3",2005,153,-149.267290823611
+"Prince George Fire Centre","n_lightning_all","s3",2006,153,-206.86029741724
+"Prince George Fire Centre","n_lightning_all","s3",2007,153,-139.410760696987
+"Prince George Fire Centre","n_lightning_all","s3",2008,153,-180.215061876118
+"Prince George Fire Centre","n_lightning_all","s3",2009,153,-183.208847271202
+"Prince George Fire Centre","n_lightning_all","s3",2010,153,-204.399757780766
+"Prince George Fire Centre","n_lightning_all","s3",2011,153,-89.3310159493573
+"Prince George Fire Centre","n_lightning_all","s3",2012,153,-195.144487071948
+"Prince George Fire Centre","n_lightning_all","s3",2013,153,-211.910394091682
+"Prince George Fire Centre","n_lightning_all","s3",2014,153,-194.30858287168
+"Prince George Fire Centre","n_lightning_all","s3",2015,153,-239.815885707075
+"Prince George Fire Centre","n_lightning_all","s3",2016,153,-140.223043399905
+"Prince George Fire Centre","n_lightning_all","s3",2017,153,-168.265167937828
+"Prince George Fire Centre","n_lightning_all","s3",2018,153,-225.300665866505
+"Prince George Fire Centre","n_lightning_all","s3",2019,153,-111.526918946425
+"Prince George Fire Centre","n_lightning_all","s3",2020,153,-67.3436890377299
+"Prince George Fire Centre","n_lightning_all","s3",2021,153,-169.433199909867
+"Prince George Fire Centre","n_lightning_all","s3",2022,153,-197.94940543598
+"Prince George Fire Centre","n_lightning_all","s3",2023,153,-361.479312513351
+"Prince George Fire Centre","n_lightning_all","s3",2024,153,-237.411513852054
+"Prince George Fire Centre","n_lightning_all","s3",2025,153,-201.423634922076
+"Southeast Fire Centre","n_lightning_all","s3",1998,153,-343.763461549478
+"Southeast Fire Centre","n_lightning_all","s3",1999,153,-131.760577329158
+"Southeast Fire Centre","n_lightning_all","s3",2000,153,-232.47958429214
+"Southeast Fire Centre","n_lightning_all","s3",2001,153,-218.938379028014
+"Southeast Fire Centre","n_lightning_all","s3",2002,153,-210.595476142151
+"Southeast Fire Centre","n_lightning_all","s3",2003,153,-232.666760646994
+"Southeast Fire Centre","n_lightning_all","s3",2004,153,-195.101056027302
+"Southeast Fire Centre","n_lightning_all","s3",2005,153,-95.9320707159151
+"Southeast Fire Centre","n_lightning_all","s3",2006,153,-254.794485277175
+"Southeast Fire Centre","n_lightning_all","s3",2007,153,-181.624456874261
+"Southeast Fire Centre","n_lightning_all","s3",2008,153,-178.361231477024
+"Southeast Fire Centre","n_lightning_all","s3",2009,153,-249.956029240198
+"Southeast Fire Centre","n_lightning_all","s3",2010,153,-139.513666703986
+"Southeast Fire Centre","n_lightning_all","s3",2011,153,-111.294132131054
+"Southeast Fire Centre","n_lightning_all","s3",2012,153,-140.0321347997
+"Southeast Fire Centre","n_lightning_all","s3",2013,153,-191.887355351188
+"Southeast Fire Centre","n_lightning_all","s3",2014,153,-148.924359634155
+"Southeast Fire Centre","n_lightning_all","s3",2015,153,-247.618968100004
+"Southeast Fire Centre","n_lightning_all","s3",2016,153,-145.833341944041
+"Southeast Fire Centre","n_lightning_all","s3",2017,153,-190.754182130066
+"Southeast Fire Centre","n_lightning_all","s3",2018,153,-184.948623208762
+"Southeast Fire Centre","n_lightning_all","s3",2019,153,-145.492099637536
+"Southeast Fire Centre","n_lightning_all","s3",2020,153,-119.502613005279
+"Southeast Fire Centre","n_lightning_all","s3",2021,153,-218.116007142145
+"Southeast Fire Centre","n_lightning_all","s3",2022,153,-220.556557739674
+"Southeast Fire Centre","n_lightning_all","s3",2023,153,-252.32772321259
+"Southeast Fire Centre","n_lightning_all","s3",2024,153,-191.349219937375
+"Southeast Fire Centre","n_lightning_all","s3",2025,153,-178.833834609475
+"Cariboo Fire Centre","n_total_all","s3",1998,153,-258.136157210065
+"Cariboo Fire Centre","n_total_all","s3",1999,153,-161.82165384394
+"Cariboo Fire Centre","n_total_all","s3",2000,153,-140.736082372035
+"Cariboo Fire Centre","n_total_all","s3",2001,153,-218.709958738004
+"Cariboo Fire Centre","n_total_all","s3",2002,153,-240.642909677414
+"Cariboo Fire Centre","n_total_all","s3",2003,153,-311.645999422993
+"Cariboo Fire Centre","n_total_all","s3",2004,153,-275.16094676124
+"Cariboo Fire Centre","n_total_all","s3",2005,153,-130.496700814563
+"Cariboo Fire Centre","n_total_all","s3",2006,153,-262.224876550184
+"Cariboo Fire Centre","n_total_all","s3",2007,153,-201.90665090969
+"Cariboo Fire Centre","n_total_all","s3",2008,153,-194.689620353692
+"Cariboo Fire Centre","n_total_all","s3",2009,153,-318.924897126815
+"Cariboo Fire Centre","n_total_all","s3",2010,153,-184.825923600521
+"Cariboo Fire Centre","n_total_all","s3",2011,153,-105.704445175205
+"Cariboo Fire Centre","n_total_all","s3",2012,153,-195.513256295788
+"Cariboo Fire Centre","n_total_all","s3",2013,153,-244.600490761445
+"Cariboo Fire Centre","n_total_all","s3",2014,153,-167.34998708012
+"Cariboo Fire Centre","n_total_all","s3",2015,153,-222.444068801498
+"Cariboo Fire Centre","n_total_all","s3",2016,153,-124.111071307344
+"Cariboo Fire Centre","n_total_all","s3",2017,153,-203.548676986185
+"Cariboo Fire Centre","n_total_all","s3",2018,153,-197.49849078312
+"Cariboo Fire Centre","n_total_all","s3",2019,153,-94.7074214102968
+"Cariboo Fire Centre","n_total_all","s3",2020,153,-103.299116302798
+"Cariboo Fire Centre","n_total_all","s3",2021,153,-207.417111672643
+"Cariboo Fire Centre","n_total_all","s3",2022,153,-194.028572644944
+"Cariboo Fire Centre","n_total_all","s3",2023,153,-220.03547685314
+"Cariboo Fire Centre","n_total_all","s3",2024,153,-179.028003711552
+"Cariboo Fire Centre","n_total_all","s3",2025,153,-212.076014115263
+"Coastal Fire Centre","n_total_all","s3",1998,153,-217.613738978719
+"Coastal Fire Centre","n_total_all","s3",1999,153,-224.70939673443
+"Coastal Fire Centre","n_total_all","s3",2000,153,-199.184669439346
+"Coastal Fire Centre","n_total_all","s3",2001,153,-145.382681058553
+"Coastal Fire Centre","n_total_all","s3",2002,153,-205.86165065494
+"Coastal Fire Centre","n_total_all","s3",2003,153,-265.023640798159
+"Coastal Fire Centre","n_total_all","s3",2004,153,-288.045794247311
+"Coastal Fire Centre","n_total_all","s3",2005,153,-201.773446774187
+"Coastal Fire Centre","n_total_all","s3",2006,153,-277.011644896415
+"Coastal Fire Centre","n_total_all","s3",2007,153,-203.382380664246
+"Coastal Fire Centre","n_total_all","s3",2008,153,-275.28415078787
+"Coastal Fire Centre","n_total_all","s3",2009,153,-352.793432436865
+"Coastal Fire Centre","n_total_all","s3",2010,153,-205.398574813786
+"Coastal Fire Centre","n_total_all","s3",2011,153,-160.433860219487
+"Coastal Fire Centre","n_total_all","s3",2012,153,-233.129496129004
+"Coastal Fire Centre","n_total_all","s3",2013,153,-219.690982386143
+"Coastal Fire Centre","n_total_all","s3",2014,153,-202.510333361257
+"Coastal Fire Centre","n_total_all","s3",2015,153,-233.037562924007
+"Coastal Fire Centre","n_total_all","s3",2016,153,-225.100867429967
+"Coastal Fire Centre","n_total_all","s3",2017,153,-201.232065788196
+"Coastal Fire Centre","n_total_all","s3",2018,153,-249.687082145616
+"Coastal Fire Centre","n_total_all","s3",2019,153,-198.964243905485
+"Coastal Fire Centre","n_total_all","s3",2020,153,-152.668171272629
+"Coastal Fire Centre","n_total_all","s3",2021,153,-230.863975275882
+"Coastal Fire Centre","n_total_all","s3",2022,153,-217.439182694627
+"Coastal Fire Centre","n_total_all","s3",2023,153,-307.594302366163
+"Coastal Fire Centre","n_total_all","s3",2024,153,-193.045241481678
+"Coastal Fire Centre","n_total_all","s3",2025,153,-233.849254120293
+"Kamloops Fire Centre","n_total_all","s3",1998,153,-429.219650981461
+"Kamloops Fire Centre","n_total_all","s3",1999,153,-245.969996640436
+"Kamloops Fire Centre","n_total_all","s3",2000,153,-234.906809972267
+"Kamloops Fire Centre","n_total_all","s3",2001,153,-283.571972132873
+"Kamloops Fire Centre","n_total_all","s3",2002,153,-307.143526062947
+"Kamloops Fire Centre","n_total_all","s3",2003,153,-364.556795955337
+"Kamloops Fire Centre","n_total_all","s3",2004,153,-326.291463543597
+"Kamloops Fire Centre","n_total_all","s3",2005,153,-244.221969801012
+"Kamloops Fire Centre","n_total_all","s3",2006,153,-360.669261842772
+"Kamloops Fire Centre","n_total_all","s3",2007,153,-284.489699466187
+"Kamloops Fire Centre","n_total_all","s3",2008,153,-319.10207303215
+"Kamloops Fire Centre","n_total_all","s3",2009,153,-430.499440279584
+"Kamloops Fire Centre","n_total_all","s3",2010,153,-220.884364192192
+"Kamloops Fire Centre","n_total_all","s3",2011,153,-235.096629133552
+"Kamloops Fire Centre","n_total_all","s3",2012,153,-295.064830674596
+"Kamloops Fire Centre","n_total_all","s3",2013,153,-268.744265188533
+"Kamloops Fire Centre","n_total_all","s3",2014,153,-259.628994687278
+"Kamloops Fire Centre","n_total_all","s3",2015,153,-301.026854975233
+"Kamloops Fire Centre","n_total_all","s3",2016,153,-211.805108344226
+"Kamloops Fire Centre","n_total_all","s3",2017,153,-268.522749258573
+"Kamloops Fire Centre","n_total_all","s3",2018,153,-269.633048292526
+"Kamloops Fire Centre","n_total_all","s3",2019,153,-219.729802028916
+"Kamloops Fire Centre","n_total_all","s3",2020,153,-202.362856287666
+"Kamloops Fire Centre","n_total_all","s3",2021,153,-295.645460679696
+"Kamloops Fire Centre","n_total_all","s3",2022,153,-274.10719650029
+"Kamloops Fire Centre","n_total_all","s3",2023,153,-282.746492056942
+"Kamloops Fire Centre","n_total_all","s3",2024,153,-258.745392189759
+"Kamloops Fire Centre","n_total_all","s3",2025,153,-261.176222791666
+"Northwest Fire Centre","n_total_all","s3",1998,153,-159.245018100823
+"Northwest Fire Centre","n_total_all","s3",1999,153,-111.687881364334
+"Northwest Fire Centre","n_total_all","s3",2000,153,-85.8689047967697
+"Northwest Fire Centre","n_total_all","s3",2001,153,-68.1972145063178
+"Northwest Fire Centre","n_total_all","s3",2002,153,-113.823447251472
+"Northwest Fire Centre","n_total_all","s3",2003,153,-92.0861188136893
+"Northwest Fire Centre","n_total_all","s3",2004,153,-178.813492831987
+"Northwest Fire Centre","n_total_all","s3",2005,153,-78.0638488237796
+"Northwest Fire Centre","n_total_all","s3",2006,153,-129.29550129312
+"Northwest Fire Centre","n_total_all","s3",2007,153,-63.1670905118054
+"Northwest Fire Centre","n_total_all","s3",2008,153,-85.871553236952
+"Northwest Fire Centre","n_total_all","s3",2009,153,-140.547895769752
+"Northwest Fire Centre","n_total_all","s3",2010,153,-162.677384143816
+"Northwest Fire Centre","n_total_all","s3",2011,153,-59.5193109051093
+"Northwest Fire Centre","n_total_all","s3",2012,153,-151.742075664775
+"Northwest Fire Centre","n_total_all","s3",2013,153,-181.371630141488
+"Northwest Fire Centre","n_total_all","s3",2014,153,-134.945973135298
+"Northwest Fire Centre","n_total_all","s3",2015,153,-132.433237341319
+"Northwest Fire Centre","n_total_all","s3",2016,153,-108.734300765223
+"Northwest Fire Centre","n_total_all","s3",2017,153,-77.4265070294511
+"Northwest Fire Centre","n_total_all","s3",2018,153,-165.081764456747
+"Northwest Fire Centre","n_total_all","s3",2019,153,-160.881192466555
+"Northwest Fire Centre","n_total_all","s3",2020,153,-64.2942662586695
+"Northwest Fire Centre","n_total_all","s3",2021,153,-90.8359118557278
+"Northwest Fire Centre","n_total_all","s3",2022,153,-177.255521957609
+"Northwest Fire Centre","n_total_all","s3",2023,153,-255.34907202016
+"Northwest Fire Centre","n_total_all","s3",2024,153,-119.482862368627
+"Northwest Fire Centre","n_total_all","s3",2025,153,-94.6630816801572
+"Prince George Fire Centre","n_total_all","s3",1998,153,-383.425175804841
+"Prince George Fire Centre","n_total_all","s3",1999,153,-226.496384686488
+"Prince George Fire Centre","n_total_all","s3",2000,153,-180.896752160884
+"Prince George Fire Centre","n_total_all","s3",2001,153,-175.480793530455
+"Prince George Fire Centre","n_total_all","s3",2002,153,-215.16376414223
+"Prince George Fire Centre","n_total_all","s3",2003,153,-287.715159947415
+"Prince George Fire Centre","n_total_all","s3",2004,153,-283.148374626116
+"Prince George Fire Centre","n_total_all","s3",2005,153,-208.238520025664
+"Prince George Fire Centre","n_total_all","s3",2006,153,-318.340431269927
+"Prince George Fire Centre","n_total_all","s3",2007,153,-216.848365921335
+"Prince George Fire Centre","n_total_all","s3",2008,153,-261.212907574729
+"Prince George Fire Centre","n_total_all","s3",2009,153,-252.86892571233
+"Prince George Fire Centre","n_total_all","s3",2010,153,-274.8817684177
+"Prince George Fire Centre","n_total_all","s3",2011,153,-155.498936397012
+"Prince George Fire Centre","n_total_all","s3",2012,153,-311.989353500638
+"Prince George Fire Centre","n_total_all","s3",2013,153,-279.598757079357
+"Prince George Fire Centre","n_total_all","s3",2014,153,-298.905384162433
+"Prince George Fire Centre","n_total_all","s3",2015,153,-284.531088927355
+"Prince George Fire Centre","n_total_all","s3",2016,153,-210.677998300614
+"Prince George Fire Centre","n_total_all","s3",2017,153,-232.632754192005
+"Prince George Fire Centre","n_total_all","s3",2018,153,-321.082525115394
+"Prince George Fire Centre","n_total_all","s3",2019,153,-172.472162044974
+"Prince George Fire Centre","n_total_all","s3",2020,153,-130.524031913458
+"Prince George Fire Centre","n_total_all","s3",2021,153,-220.536520593983
+"Prince George Fire Centre","n_total_all","s3",2022,153,-241.156857874655
+"Prince George Fire Centre","n_total_all","s3",2023,153,-376.092618378602
+"Prince George Fire Centre","n_total_all","s3",2024,153,-274.952695964631
+"Prince George Fire Centre","n_total_all","s3",2025,153,-255.650187910458
+"Southeast Fire Centre","n_total_all","s3",1998,153,-339.714957764149
+"Southeast Fire Centre","n_total_all","s3",1999,153,-204.355463480261
+"Southeast Fire Centre","n_total_all","s3",2000,153,-294.792370607679
+"Southeast Fire Centre","n_total_all","s3",2001,153,-323.603556304986
+"Southeast Fire Centre","n_total_all","s3",2002,153,-278.976931726306
+"Southeast Fire Centre","n_total_all","s3",2003,153,-296.578789648854
+"Southeast Fire Centre","n_total_all","s3",2004,153,-238.593594402128
+"Southeast Fire Centre","n_total_all","s3",2005,153,-165.438852330967
+"Southeast Fire Centre","n_total_all","s3",2006,153,-307.020808077216
+"Southeast Fire Centre","n_total_all","s3",2007,153,-280.231086553158
+"Southeast Fire Centre","n_total_all","s3",2008,153,-271.405691890115
+"Southeast Fire Centre","n_total_all","s3",2009,153,-321.81240858425
+"Southeast Fire Centre","n_total_all","s3",2010,153,-185.002557186665
+"Southeast Fire Centre","n_total_all","s3",2011,153,-191.056061366109
+"Southeast Fire Centre","n_total_all","s3",2012,153,-207.462530015442
+"Southeast Fire Centre","n_total_all","s3",2013,153,-236.919431357833
+"Southeast Fire Centre","n_total_all","s3",2014,153,-201.18053713666
+"Southeast Fire Centre","n_total_all","s3",2015,153,-312.631852035469
+"Southeast Fire Centre","n_total_all","s3",2016,153,-202.467583145897
+"Southeast Fire Centre","n_total_all","s3",2017,153,-265.19838767927
+"Southeast Fire Centre","n_total_all","s3",2018,153,-238.411370806113
+"Southeast Fire Centre","n_total_all","s3",2019,153,-206.892870671334
+"Southeast Fire Centre","n_total_all","s3",2020,153,-180.662645547064
+"Southeast Fire Centre","n_total_all","s3",2021,153,-274.646459421534
+"Southeast Fire Centre","n_total_all","s3",2022,153,-249.19750940937
+"Southeast Fire Centre","n_total_all","s3",2023,153,-264.347864301017
+"Southeast Fire Centre","n_total_all","s3",2024,153,-240.37722665204
+"Southeast Fire Centre","n_total_all","s3",2025,153,-235.035663076064

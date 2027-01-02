@@ -9,35 +9,35 @@ Supporting methods and results for the comparison of FWI1987 and FWI2025 at 190 
 
 FWI1987 was checked against the `cffdrs` package, version 1.9.2 [@wang2017cffdrs; @wang2026cffdrspkg], and against the components BC Wildfire Service computed operationally at these stations. FWI2025 was run in the reference implementation unmodified. Over the hourly Petawawa Research Forest test record, the hourly calculation reproduced the distributed standard output exactly in every one of its hours.
 
-The coefficient that converted the Fine Fuel Moisture Code to a moisture content was printed as 147.2 by @vanwagner1987fwi [p. 4]. The Fortran listing of @vanwagner1985fortran [pp. 5, 14] printed the same value. This study's FWI1987 implementation took 147.2772, which was $59.5 \times 250 / 101$ and gave a moisture content of exactly 250% at a code of zero. The `cffdrs` package and the reference implementation of FWI2025 both used that value, so a rounded constant would have added a difference of its own to the version comparison.
+The coefficient that converted the Fine Fuel Moisture Code to a moisture content was printed as 147.2 by @vanwagner1987fwi [p. 4]. The Fortran listing of @vanwagner1985fortran [pp. 5, 14] printed the same value. This study's FWI1987 implementation took 147.2772, which was $59.5 \times 250 / 101$ and gave a moisture content of exactly 250 per cent at a code of zero. The `cffdrs` package and the reference implementation of FWI2025 both used that value, so a rounded constant would have added a difference of its own to the version comparison.
 
-Over the 109 days of the Petawawa Research Forest test record, the FWI1987 implementation agreed with the R package cffdrs [@wang2017cffdrs] to 5.4e-13 across all seven components. That was machine precision, because the two were the same arithmetic, so the check confirmed the transcription and not the equations themselves.
+Over the 109 days of the Petawawa Research Forest test record, the FWI1987 implementation agreed with the R package cffdrs [@wang2017cffdrs] to within 5.4 × 10^−13^ across all seven components. That was machine precision, because the two were the same arithmetic, so the check confirmed the transcription and not the equations themselves.
 
-At the 190 stations, against the FWI1987 codes BC Wildfire Service computed at the time, the weighted mean correlation over the 631,512 station-days of the kept seasons was 0.985. By component, the correlation ranged from 0.970 for the Drought Code to 0.996 for the Initial Spread Index. The one large disagreement was a mean absolute bias of 52 units in the Drought Code and 3.8 in the Buildup Index computed partly from it. No other component had a mean absolute bias above 1.7 units. BC Wildfire Service overwintered the Drought Code, keeping the previous autumn's value as the spring starting value, whereas this study restarted it at 15 on 1 April. The difference was one of convention, in the known direction that a restarted Drought Code was lower than an overwintered one. It entered every absolute Drought Code and Buildup Index value reported in the article but no comparison between the three series, which all restarted identically.
+At the 190 stations, against the FWI1987 codes BC Wildfire Service computed at the time, the weighted mean correlation over the 631,512 station-days of the kept seasons was 0.985. By component, the correlation ranged from 0.970 for the Drought Code to 0.996 for the Initial Spread Index. The one large disagreement was a mean absolute bias of 52 units in the Drought Code and 3.8 in the Buildup Index computed partly from it. No other component had a mean absolute bias above 1.7 units. BC Wildfire Service overwintered the Drought Code, keeping the previous autumn's value as the spring starting value, whereas this study restarted it at 15 on 1 April. The difference was one of convention, and on average it ran in the known direction that a restarted Drought Code was lower than an overwintered one. It affected every absolute Drought Code and Buildup Index value reported in the article but no comparison between the three series, which all restarted identically.
 
 The Fine Fuel Moisture Code, on which the version comparison principally depended, correlated 0.9936 with the operational value.
 
-Timestamps in the data mart were in Pacific Standard Time, UTC-8, year round. Across the archives of the 190 stations, the daily FWI1987 codes appeared at hour 12 in 1,367,873 records and at no other hour.
+Timestamps in the data mart were in Pacific Standard Time, UTC−8, year round. Across the archives of the 190 stations, the daily FWI1987 codes appeared at hour 12 in 1,367,873 records and at no other hour.
 
 # S2 Summary Hour
 
 The daily FWI2025 value was taken at 16:00 local standard time, the hour of @vanwagner1987fwi [p. 2], who wrote that the Fire Weather Index, though computed from noon readings, "really represents fire danger at its midafternoon peak, generally specified as 1600 hours". The 2008 weather guide gave that hour in standard time, writing that the daily code "assumes that daily peak conditions occur at 1600 h LST" [@lawson2008weather, p. 11]. The 2025 report let users take the daily value "at a specific time the user selects as 'peak burn,' or from the actual time at which peak fire behaviour would be expected" [@cffdg2025fwi2025, p. 8].
 
-Across the kept seasons of the 190 stations, taking the daily maximum of the 24 hourly values instead of the value at 16:00 local standard time raised every count in both FWI2025 series. On hourly weather, days above a Fine Fuel Moisture Code of 91 rose from 33.2 to 38.7 per season. Days above a Fire Weather Index of 19 rose from 38.6 to 47.0. On the 13:00 observation, the same counts rose from 33.8 to 35.0 and from 50.7 to 51.5. The daily maximum was not the primary summary, because part of the rise came from taking the largest of 24 values and not from the System.
+Across the kept seasons of the 190 stations, the daily maximum of the 24 hourly values was compared with the value at 16:00 local standard time. Taken as the daily value, the maximum raised every count in both FWI2025 series. On hourly weather, days above a Fine Fuel Moisture Code of 91 rose from 33.2 to 38.7 a season. Days above a Fire Weather Index of 19 rose from 38.6 to 47.0. On the 13:00 observation, the same counts rose from 33.8 to 35.0 and from 50.7 to 51.5. The daily maximum was not the primary summary, because part of the rise came from taking the largest of 24 values and not from the System.
 
 # S3 Statistical Methods
 
-The correction of @hamed1998mmk multiplied the variance of the test statistic by the ratio of the nominal to the effective sample size. The effective sample size was the number of independent seasons the correlated record was worth. A ratio above one raised the variance, and a ratio below one lowered it. The correction counted lags in observations rather than years, so across a gap left by the coverage rule it was understated.
+The correction of @hamed1998mmk multiplied the variance of the test statistic by the ratio of the nominal to the effective sample size. The effective sample size was the number of independent seasons the correlated record was worth. A ratio above one raised the variance, and a ratio below one was set to one. The correction counted lags in observations rather than years, so across a gap left by the coverage rule it was understated.
 
 The false discovery rate family was set at the station, because each trend was a question about one station's record. @benjamini2001dependency proved that the procedure of @benjamini1995fdr still controlled that rate under positive regression dependency, assumed here. Neighbouring stations shared weather, so tests in different families were positively dependent as well as tests within one.
 
-The difference between two slopes was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. Blocks were 3 or 4 seasons long for station records of 15 to 29 seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. Each resampled season kept its own year, in the slope interval and in the slope difference test. The resampled differences were centred on the observed difference, and p was the share of them at least as far from it as the observed difference was from zero.
+The difference between two slopes was tested directly, not judged from the overlap of two slope intervals, because pairing removed "variability that is common to both time series" [@santer2000trenddiff, p. 7348]. The blocks of the slope intervals were 3 or 4 seasons long for station records of 15 to 29 seasons, the cube root of the record length rounded up [@kunsch1989bootstrap]. They were drawn in order of occurrence, so that a gap fell inside a block. Each resampled season kept its own year.
 
-Seasonal mean FWI stayed correlated between distant stations, with a median correlation of 0.86 within 50 km, 0.56 at 300 to 400 km and 0.17 at 800 to 1,200 km. Resampling stations as independent units would therefore have overstated the precision of a median.
+Seasonal mean Fire Weather Index stayed correlated between distant stations, with a median correlation of 0.86 within 50 km, 0.56 at 300 to 400 km and 0.17 at 800 to 1,200 km. Resampling stations as independent units would therefore have overstated the precision of a median.
 
-The bootstrap of the fire centre and province medians used blocks of four consecutive seasons, by the rule of the slope intervals. Each of 2,000 resamples drew one sequence of seasons and applied it to every station, so the resampled medians kept the correlation between stations "without the necessity of explicitly modeling those cross correlations" [@wilks1997resampling, p. 75]. The interval was the 2.5th to 97.5th percentile of the 2,000 medians, and the p value was null-centred as for slope differences [@hall1991guidelines].
+The bootstrap of the fire centre and province medians used blocks of four consecutive seasons, by the rule of the slope intervals. Each of 2,000 resamples drew one sequence of seasons and applied it to every station, so the resampled medians kept the correlation between stations "without the necessity of explicitly modeling those cross correlations" [@wilks1997resampling, p. 75]. The interval was the 2.5th to 97.5th percentile of the 2,000 medians, and the *p* value was null-centred [@hall1991guidelines]. The resampled medians were centred on the observed median, and *p* was the share of them at least as far from it as the observed median was from zero.
 
-The minimum detectable slope was divided by 0.93, the efficiency taken for the Theil-Sen estimator against least squares under normal errors. It was then inflated for serial correlation by the factor @weatherhead1998detection derived for first-order autoregressive noise, the square root of (1 + phi) / (1 − phi). Phi was the lag-one autocorrelation of the residuals in season order, bounded between 0 and 0.9.
+The minimum detectable slope was divided by 0.93, this study's allowance for the lower efficiency of the Theil-Sen estimator against least squares under normal errors. It was then inflated for serial correlation by the factor @weatherhead1998detection derived for first-order autoregressive noise, $\sqrt{(1 + \phi) / (1 - \phi)}$. Here, $\phi$ was the lag-one autocorrelation of the residuals in season order, bounded between 0 and 0.9.
 
 # S4 Fire Centres
 
@@ -72,7 +72,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |Fire centre   |Metric                             |FWI1987 on the 13:00 observation |FWI2025 on the 13:00 observation |FWI2025 on hourly weather |
 |:-------------|:----------------------------------|:--------------------------------|:--------------------------------|:-------------------------|
 |Cariboo       |Mean FWI                           |0.17 (−0.01 to 0.32)             |0.21 (0.00 to 0.38)              |0.16 (−0.03 to 0.31)      |
-|              |Seasonal severity rating           |11.20 (−0.65 to 21.64)           |15.20 (−0.41 to 26.85)           |10.60 (−3.04 to 19.81)    |
+|              |Summed Daily Severity Rating       |11.20 (−0.65 to 21.64)           |15.20 (−0.41 to 26.85)           |10.60 (−3.04 to 19.81)    |
 |              |Peak BUI                           |0.74 (−1.58 to 1.78)             |0.83 (−1.88 to 2.06)             |0.60 (−1.79 to 1.74)      |
 |              |Mean ISI                           |0.06 (0.00 to 0.10)              |0.06 (0.00 to 0.12)              |0.06 (0.00 to 0.10)       |
 |              |Mean DMC                           |0.39 (−0.18 to 0.77)             |0.36 (−0.18 to 0.82)             |0.32 (−0.36 to 0.64)      |
@@ -84,7 +84,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |              |Days FWI above own 95th percentile |0.20 (−0.03 to 0.38)             |0.17 (−0.04 to 0.41)             |0.21 (−0.07 to 0.39)      |
 |              |Days ISI above own 95th percentile |0.23 (0.00 to 0.47)              |0.22 (0.01 to 0.48)              |0.23 (−0.05 to 0.42)      |
 |Coastal       |Mean FWI                           |0.17 (0.07 to 0.34)              |0.19 (0.07 to 0.36)              |0.16 (0.06 to 0.35)       |
-|              |Seasonal severity rating           |9.93 (3.23 to 20.95)             |10.26 (3.13 to 23.05)            |7.38 (2.55 to 19.15)      |
+|              |Summed Daily Severity Rating       |9.93 (3.23 to 20.95)             |10.26 (3.13 to 23.05)            |7.38 (2.55 to 19.15)      |
 |              |Peak BUI                           |1.53 (0.34 to 3.49)              |1.45 (0.27 to 3.73)              |1.24 (0.16 to 3.67)       |
 |              |Mean ISI                           |0.04 (0.01 to 0.10)              |0.04 (0.01 to 0.11)              |0.04 (0.01 to 0.11)       |
 |              |Mean DMC                           |0.75 (0.22 to 1.24)              |0.73 (0.17 to 1.29)              |0.52 (0.12 to 1.01)       |
@@ -96,7 +96,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |              |Days FWI above own 95th percentile |0.28 (0.06 to 0.82)              |0.28 (0.10 to 0.81)              |0.21 (0.06 to 0.83)       |
 |              |Days ISI above own 95th percentile |0.27 (0.09 to 0.74)              |0.26 (0.10 to 0.74)              |0.21 (0.05 to 0.75)       |
 |Kamloops      |Mean FWI                           |0.16 (0.01 to 0.25)              |0.17 (0.02 to 0.29)              |0.14 (0.01 to 0.24)       |
-|              |Seasonal severity rating           |10.16 (0.24 to 19.18)            |12.33 (0.71 to 22.63)            |8.84 (−0.11 to 18.08)     |
+|              |Summed Daily Severity Rating       |10.16 (0.24 to 19.18)            |12.33 (0.71 to 22.63)            |8.84 (−0.11 to 18.08)     |
 |              |Peak BUI                           |1.07 (−0.66 to 1.81)             |1.08 (−0.90 to 1.99)             |1.26 (−0.97 to 2.05)      |
 |              |Mean ISI                           |0.04 (0.00 to 0.09)              |0.04 (0.00 to 0.10)              |0.04 (−0.01 to 0.09)      |
 |              |Mean DMC                           |0.53 (0.03 to 0.83)              |0.57 (−0.02 to 0.83)             |0.47 (−0.03 to 0.70)      |
@@ -108,7 +108,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |              |Days FWI above own 95th percentile |0.13 (0.00 to 0.33)              |0.17 (0.00 to 0.36)              |0.15 (−0.01 to 0.34)      |
 |              |Days ISI above own 95th percentile |0.13 (−0.05 to 0.43)             |0.14 (−0.02 to 0.37)             |0.15 (−0.06 to 0.40)      |
 |Northwest     |Mean FWI                           |0.15 (0.01 to 0.27)              |0.17 (0.01 to 0.31)              |0.16 (0.01 to 0.26)       |
-|              |Seasonal severity rating           |6.30 (0.78 to 13.18)             |9.03 (1.10 to 17.57)             |7.15 (0.80 to 14.07)      |
+|              |Summed Daily Severity Rating       |6.30 (0.78 to 13.18)             |9.03 (1.10 to 17.57)             |7.15 (0.80 to 14.07)      |
 |              |Peak BUI                           |1.19 (−0.04 to 2.21)             |1.35 (−0.02 to 2.65)             |1.40 (0.18 to 2.65)       |
 |              |Mean ISI                           |0.04 (0.00 to 0.09)              |0.05 (0.00 to 0.10)              |0.04 (0.00 to 0.10)       |
 |              |Mean DMC                           |0.30 (−0.12 to 0.68)             |0.32 (−0.15 to 0.73)             |0.28 (−0.08 to 0.63)      |
@@ -120,7 +120,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |              |Days FWI above own 95th percentile |0.26 (0.00 to 0.52)              |0.22 (0.01 to 0.54)              |0.24 (0.01 to 0.53)       |
 |              |Days ISI above own 95th percentile |0.17 (0.04 to 0.54)              |0.19 (0.00 to 0.51)              |0.14 (0.00 to 0.52)       |
 |Prince George |Mean FWI                           |0.18 (−0.01 to 0.31)             |0.20 (−0.02 to 0.35)             |0.16 (−0.02 to 0.28)      |
-|              |Seasonal severity rating           |9.22 (0.37 to 16.35)             |12.04 (0.08 to 21.14)            |7.94 (−0.01 to 14.58)     |
+|              |Summed Daily Severity Rating       |9.22 (0.37 to 16.35)             |12.04 (0.08 to 21.14)            |7.94 (−0.01 to 14.58)     |
 |              |Peak BUI                           |1.56 (0.06 to 2.38)              |1.65 (−0.22 to 2.84)             |1.76 (−0.10 to 2.58)      |
 |              |Mean ISI                           |0.05 (−0.01 to 0.10)             |0.05 (0.00 to 0.11)              |0.05 (0.00 to 0.09)       |
 |              |Mean DMC                           |0.56 (−0.03 to 0.85)             |0.63 (−0.05 to 0.96)             |0.41 (−0.05 to 0.71)      |
@@ -132,7 +132,7 @@ Table S2. Trends by fire centre, 1991 to 2025. Cells, median station Theil-Sen s
 |              |Days FWI above own 95th percentile |0.33 (0.06 to 0.53)              |0.27 (0.05 to 0.56)              |0.33 (0.03 to 0.59)       |
 |              |Days ISI above own 95th percentile |0.23 (0.05 to 0.56)              |0.19 (0.03 to 0.50)              |0.27 (0.06 to 0.57)       |
 |Southeast     |Mean FWI                           |0.16 (0.00 to 0.36)              |0.18 (0.01 to 0.38)              |0.17 (−0.02 to 0.33)      |
-|              |Seasonal severity rating           |12.59 (−0.61 to 27.73)           |13.65 (−0.74 to 30.96)           |10.13 (−2.15 to 25.45)    |
+|              |Summed Daily Severity Rating       |12.59 (−0.61 to 27.73)           |13.65 (−0.74 to 30.96)           |10.13 (−2.15 to 25.45)    |
 |              |Peak BUI                           |1.21 (−0.87 to 3.69)             |1.40 (−0.93 to 4.07)             |1.20 (−1.20 to 4.08)      |
 |              |Mean ISI                           |0.04 (0.00 to 0.11)              |0.03 (−0.01 to 0.12)             |0.04 (0.00 to 0.11)       |
 |              |Mean DMC                           |0.54 (−0.11 to 1.20)             |0.55 (−0.11 to 1.23)             |0.46 (−0.14 to 1.04)      |

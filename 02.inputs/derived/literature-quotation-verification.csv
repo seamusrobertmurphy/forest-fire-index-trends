@@ -45,6 +45,7 @@ beck2004diurnal,consistently overestimated the minimum moisture content,saved te
 cffdg2025fwi2025,can bias the fuel moisture calculations to the drier side,2025 report pdf,True
 matthews2009comparison,cancelled out some of the differences in structure,pdf,True
 hanes2021classes,some differences in the frequency of occurrence of different codes or index values may result,pdf,True
+cffdg2025fwi2025,should be adequate for most purposes,2025 report pdf,True
 nunes2026ignitions,exact procedure used to assign daily FWI to individual ignitions could not be independently reconstructed,pdf,True
 heinsch2009percentiles,a similar number of days fall in each class,pdf,True
 hanes2021classes,2% of fire season days,pdf,True
@@ -55,6 +56,7 @@ jakeman2024normalizing,ongoing decision making or operational processes,pdf,True
 jakeman2024normalizing,"more thorough justification of decisions, wherever possible stating the comparative effect of decision options on the outcomes of the modeling",pdf,True
 matteo2025challenges,exceeds the 95th percentile of all daily observations for 1980–2023,saved text,True
 matteo2025challenges,increased by 2.65 days per decade,saved text,True
+jain2017seasonlength,negative trends in spread days occur over much of southern British Columbia,pdf,True
 quilcaille2023fire,by about −33 % (June) above 20° N,pdf,True
 quilcaille2023fire,"roughly identical during the fire seasons across the planet, be it over 1994–2014 or 2081–2100",pdf,True
 castelclavera2025comparative,relying solely on fire-weather indices is insufficient,abstract,True
